@@ -1,24 +1,28 @@
 from flask import Flask
-from model import db,User
+from Application.model import db,User
+from Application.controller import auth,main
+from werkzeug.security import check_password_hash,generate_password_hash
 from datetime import datetime,date
 
 def set_up():
     app=Flask(__name__)
     app.config['SQLALCHEMY_DATABASE_URI']='sqlite:///database.db'
+    app.config['SECRET_KEY']='bd732t82d27fe1e1'
     db.init_app(app)
+    app.register_blueprint(auth)
+    app.register_blueprint(main)
     return app
 
 def create_admin():
-    print('Creating admin')
     admin=User.query.filter_by(role='Admin').first()
-    print(admin)
-    print('checked admin existince')
+
     if not admin:
-        print('admin not found')
-        admin=User(name='Admin',email='Admin@gmail.com',password='12345',role='Admin')
+        password=generate_password_hash('12345',salt_length=16)
+    
+        admin=User(name='Admin',email='Admin@gmail.com',password=password,role='Admin')
         db.session.add(admin)
         db.session.commit()
-        print('admin created and commited')
+        
     
 app=set_up()
 
@@ -29,4 +33,4 @@ app=set_up()
 with app.app_context():
     db.create_all()
     create_admin()
-    app.run()
+    app.run(debug=True)

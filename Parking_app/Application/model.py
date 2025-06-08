@@ -12,9 +12,9 @@ class User(db.Model):
     email=db.Column(db.String,unique=True,nullable=False)
     password=db.Column(db.String,unique=False,nullable=False)
     created_at=db.Column(db.DateTime,default=lambda:datetime.now(timezone.utc),unique=False,nullable=False)
-    is_active=db.Column(db.Boolean,default=True,unique=True,nullable=False)
+    is_active=db.Column(db.Boolean,default=True,unique=False,nullable=False)
     last_seen=db.Column(db.DateTime,default=lambda:datetime.now(timezone.utc),unique=False,nullable=False)
-    role=db.Column(db.String,default='user',unique=True,nullable=False)
+    role=db.Column(db.String,default='user',unique=False,nullable=False)
     spot=db.relationship('Reserved_spot',back_populates='user',cascade='all,delete-orphan',lazy='dynamic')
 
 class Parking_lot(db.Model):
