@@ -1,6 +1,6 @@
 from flask import request,render_template,redirect,url_for,flash,Blueprint
 from werkzeug.security import generate_password_hash,check_password_hash
-from Application.model import db,User
+from Application.model import db,User,Parking_lot,Parking_spot
 
 auth=Blueprint('auth',__name__)
 main=Blueprint('main',__name__)
@@ -18,7 +18,7 @@ def login():
         if user:#if either the user not exist or the entered password is wrong then flash massage
             if check_password_hash(user.password,password):
                 if user.role=='Admin':
-                    return redirect(url_for('main.admin'))
+                    return redirect(url_for('main.admin_dashboard'))
                 return redirect(url_for('main.dashboard'))
             flash('Wrong Password','error')
             return redirect(url_for('auth.login'))
@@ -65,6 +65,70 @@ def home():
 def dashboard():
     return render_template('dashboard.html')
 
-@main.route('/admin')
-def admin():
-    return render_template('admin.html')
+@main.route('/admin_dashboard')
+def admin_dashboard():
+    users=User.query.filter_by(role='user').all()
+    lots=Parking_lot.query.all()
+
+    spots=Parking_spot.query.all()
+    return render_template('admin_dashboard.html',users=users,lots=lots)
+
+@main.route('/lot',methods=['POST','GET'])
+def lot():
+    lot_id=request.args.get('lot_id')
+    lot=Parking_lot.query.filter_by(id=lot_id).first()
+
+    if request.method=='POST':
+        lot=request.form.get('id')
+        lot=Parking_lot.query.filter_by(id=lot).first()
+        db.session.delete(lot)
+        db.session.commit()
+        return redirect(url_for('main.admin_dashboard'))
+
+    return render_template('lot.html',lot=lot)
+
+
+@main.route('/add_lot',methods=['POST','GET'])
+def add_lot():
+    if request.method=='POST':
+        print('fetching data')
+        address=request.form.get('address')
+        pin_code=request.form.get('pin_code')
+        max_spot=request.form.get('max_spot')
+        price_per_hour=request.form.get('price_per_hour')
+        print('data fetch completed')
+
+        new_lot=Parking_lot(address=address,pin_code=pin_code,max_spot=max_spot)
+        db.session.add(new_lot)
+        print('lot added in database')
+        db.session.flush()
+        for i in range(int(max_spot)):
+            new_spot=Parking_spot(price_per_hour=price_per_hour,lot_id=new_lot.id)
+            print('spot added in database')
+            db.session.add(new_spot)
+        
+        db.session.commit()
+        print('successfully commited the data')
+        return redirect(url_for('main.admin_dashboard'))
+    return render_template('add_lot.html')
+
+
+@main.route('/add_spot',methods=['POST','GET'])
+def add_spot():
+    lot_id=request.args.get('lot_id')
+    
+    if request.method=='POST':
+
+        id=request.form.get('lot_id')
+        lot=Parking_lot.query.filter_by(id=id).first()
+    
+        price=request.form.get('price')
+        spot_no=request.form.get('spot')
+        for i in range(int(spot_no)):
+            new_spot=Parking_spot(price_per_hour=price,lot_id=id)
+            db.session.add(new_spot)
+        lot.max_spot=lot.max_spot+int(spot_no)
+        db.session.commit()
+        return redirect(url_for('main.admin_dashboard'))
+    return render_template('add_spot.html',lot_id=lot_id)
+

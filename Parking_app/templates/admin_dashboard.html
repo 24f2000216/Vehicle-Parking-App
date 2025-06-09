@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin</title>
+</head>
+<body>
+    {% with messages=get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                {{message}}
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    <h6>All Done!</h6>
+    <navbar>
+        <ui>
+            <a href="#home"><li>Home</li></a>
+            <a href="#user"><li>User</li></a>
+            <a href="#lot"><li>lot</li></a>
+            <a href="#spot"><li>Spot</li></a>
+        </ui>
+    </navbar>
+    <div>
+        <section id="home">
+
+        </section>
+    </div>
+    <div>
+        <section id="user">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>email</th>
+                        <th>created_at</th>
+                        <th>last_seen</th>
+                        <th>is_actice</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    
+                    <tr>
+                        <td>{{user.name}}</td>
+                        <td>{{user.email}}</td>
+                        <td>{{user.created_at}}</td>
+                        <td>{{user.last_seen}}</td>
+                        <td>{{user.is_actice}}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+           
+        </section>
+    </div>
+    <div>
+        <section id="lot">
+            <table>
+                <thead>
+                    <tr>
+                        <th>id</th>
+                        <th>max_spot</th>
+                        <th>created_at</th>
+                        <th>address</th>
+                        <th>pincode</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {%  for lot in lots %}
+                    <tr>
+                        <td><a href="{{ url_for('main.lot',lot_id=lot.id) }}" >{{lot.id}}</a></td>
+                        <td>{{lot.max_spot}}</td>
+                        <td>{{lot.created_at}}</td>
+                        <td>{{lot.address}}</td>
+                        <td>{{lot.pincode}}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <button type="button"><a href='{{ url_for("main.add_lot") }}'>Add Lot</a></button>
+
+        </section>
+    </div>
+    <div>
+        <section id="spot">
+            <table>
+                <thead>
+                    <tr>
+                        <th>id</th>
+                        <th>price_per_hour</th>
+                        <th>created_at</th>
+                        <th>is_reserved</th>
+                        <th>address</th>
+                        <th>pincode</th>
+                        <th>lot_id</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {%  for lot in lots %}
+                        {% for spot in lot.spots %}
+                        <tr>
+                            <td>{{spot.id}}</td>
+                            <td>{{spot.price_per_hour}}</td>
+                            <td>{{spot.created_at}}</td>
+                            <td>{{spot.is_reserved}}</td>
+                            <td>{{lot.address}}</td>
+                            <td>{{lot.pincode}}</td>
+                            <td>{{spot.lot_id}}</td>
+                        </tr>
+                        {% endfor %}
+                    
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            
+        </section>
+    </div>
+    <section id="reserved">
+            <table>
+                <thead>
+                    <tr>
+                        <th>id</th>
+                        <th>price_per_hour</th>
+                        <th>strating_timestamp</th>
+                        <th>ending_timestamp</th>
+                        <th>spot_id</th>
+                        <th>user_id</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {%  for spot in spots %}
+                        {% for rspot in spot.reserved %}
+                        <tr>
+                            <td>rspot.id</td>
+                            <td>rspot.price_per_hour</td>
+                            <td>rspot.starting_timestamp</td>
+                            <td>rspot.ending_timestamp</td>
+                            <td>rspot.spot_id</td>
+                            <td>rspot.user_id</td>
+                        </tr>
+                        {% endfor %}
+                    
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+        </section>
+    </div>
+    
+</body>
+</html>

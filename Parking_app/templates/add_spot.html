@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Spot</title>
+</head>
+<body>
+    <form action="/add_spot" method="post">
+        <lable>Lot id</lable><p>{{lot_id}}</p>
+        <lable>Enter spot number</lable>
+        <input type="hidden" name="lot_id" value="{{ lot_id }}">
+        <input type="number" plceholder="add spot" name="spot">
+        <lable>Enter Price_per_hour</lable>
+        <input type="number" placeholder="price" name="price">
+        <input type="submit">
+    </form>
+    
+
+    
+</body>
+</html>
