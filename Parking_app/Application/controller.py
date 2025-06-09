@@ -1,6 +1,6 @@
 from flask import request,render_template,redirect,url_for,flash,Blueprint
 from werkzeug.security import generate_password_hash,check_password_hash
-from Application.model import db,User,Parking_lot,Parking_spot
+from Application.model import db,User,Parking_lot,Parking_spot,Reserved_spot,Spot_data
 
 auth=Blueprint('auth',__name__)
 main=Blueprint('main',__name__)
@@ -19,7 +19,8 @@ def login():
             if check_password_hash(user.password,password):
                 if user.role=='Admin':
                     return redirect(url_for('main.admin_dashboard'))
-                return redirect(url_for('main.dashboard'))
+                
+                return redirect(url_for('main.dashboard',id=user.id))
             flash('Wrong Password','error')
             return redirect(url_for('auth.login'))
         flash('user not exist','error')
@@ -61,9 +62,83 @@ def register():
 def home():
     return render_template('home.html')
 
-@main.route('/dashboard')
-def dashboard():
-    return render_template('dashboard.html')
+@main.route('/dashboard/<id>',methods=['POST','GET'])
+def dashboard(id):
+    id=id
+    user=User.query.filter_by(id=id).first()#user object
+    reserved_by=user.spot.all()
+
+    lots=Parking_lot.query.all()
+    if request.method=='POST':
+        release=request.form.get('release')#lot id
+        park=request.form.get('park')
+        add=request.form.get('add')#lot id
+    
+        if add:
+            #lot id-->add
+            
+            spot=Parking_lot.query.filter_by(id=add).first().spots.filter_by(is_reserved=False).first()
+            print(spot)
+            
+
+            reserved=Reserved_spot(price_per_hour=spot.price_per_hour,spot_id=spot.id,user_id=user.id)
+            
+            
+            
+            db.session.add(reserved)
+            db.session.add(data)
+            spot.is_reserved=True
+            db.session.commit()
+            return redirect(url_for('main.dashboard',id=id))
+        elif release:
+            rspot=Reserved_spot.query.filter_by(spot_id=release).first()
+            spot=Parking_spot.query.filter_by(id=release).first()
+            db.session.delete(rspot)
+            spot.is_reserved=False
+            db.session.commit()
+            return redirect(url_for('main.dashboard',id=id))
+        else:
+            rspot=Reserved_spot.query.filter_by(id=park).first()
+            print(rspot)
+            print(rspot.parked)
+            if rspot.parked==True:
+                print('in if loop')
+            
+                rspot.parked=False
+                print('value changed')
+                db.session.commit()
+                return redirect(url_for('main.dashboard',id=id))
+            else:
+                print('in else loop')
+                rspot.parked=True
+                print('value changes')
+                db.session.commit()
+                return redirect(url_for('main.dashboard',id=id))
+
+
+
+            
+        
+
+            
+            
+            
+
+        
+        
+
+        #return redirect(url_for('dashboard',id=id))
+            
+        
+    
+
+
+
+
+
+    
+    
+    return render_template('dashboard.html',lots=lots,reserved=reserved_by,id=id)
 
 @main.route('/admin_dashboard')
 def admin_dashboard():

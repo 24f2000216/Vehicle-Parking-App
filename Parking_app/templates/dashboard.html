@@ -6,7 +6,83 @@
     <title>Dashboard</title>
 </head>
 <body>
-    <h6>All Done!</h6>
+    {% with messages=get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                {{message}}
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    <div>
+        <section id="lot">
+            <table>
+                <thead>
+                    <tr>
+                        <th>id</th>
+                        <th>price_per_hour</th>
+                        <th>starting_stamp</th>
+                        <th>spot_id</th>
+                        <th>Action</th>
+                        
+                    </tr>
+                </thead>
+                <tbody>
+                    {%  for rspot in reserved %}
+                    <tr>
+                        <td>{{rspot.id}}</td>
+                        <td>{{rspot.price_per_hour}}</td>
+                        <td>{{rspot.starting_stamp}}</td>
+                        <td>{{rspot.spot_id}}</td>
+                        
+                        <td>
+                            <form action="/dashboard/{{id}}" method="post">
+                                {% if rspot.parked %}
+                                    <button type="submit" value="{{rspot.id}}" name="park">Park Out</button>
+                                {% else %}
+                                    <button type="submit" value="{{rspot.id}}" name="park">Park In</button>
+                                {% endif %}
+                                <button type="submit" value="{{rspot.spot_id}}" name="release">Release</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <table>
+                <thead>
+                    <tr>
+                        <th>id</th>
+                        <th>max_spot</th>
+                        <th>created_at</th>
+                        <th>address</th>
+                        <th>pincode</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {%  for lot in lots %}
+                    <tr>
+                        <td>{{lot.id}}</td>
+                        <td>{{lot.max_spot}}</td>
+                        <td>{{lot.created_at}}</td>
+                        <td>{{lot.address}}</td>
+                        <td>{{lot.pincode}}</td>
+                        <td>
+                            <form action="/dashboard/{{id}}" method="post">
+                            
+                                <button type="submit" name="add" value='{{lot.id}}'>Add Lot</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+
+        </section>
+    </div>
+    
+
     
 </body>
 </html>
