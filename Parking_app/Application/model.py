@@ -16,7 +16,7 @@ class User(db.Model):
     last_seen=db.Column(db.DateTime,default=lambda:datetime.now(timezone.utc),unique=False,nullable=False)
     role=db.Column(db.String,default='user',unique=False,nullable=False)
     spot=db.relationship('Reserved_spot',back_populates='user',cascade='all,delete-orphan',lazy='dynamic')
-    
+    data=db.relationship('Spot_data',back_populates='user')
 class Parking_lot(db.Model):
     __tablename__='parking_lot'
     id=db.Column(db.Integer,primary_key=True,autoincrement=True)
@@ -41,8 +41,6 @@ class Reserved_spot(db.Model):
     __tablename__='reserved_spot'
     id=db.Column(db.Integer,primary_key=True,autoincrement=True)
     price_per_hour=db.Column(db.Integer,unique=False,nullable=False)
-    starting_timestamp=db.Column(db.DateTime,default=lambda:datetime.now(timezone.utc),unique=False,nullable=False)
-    ending_timestamp=db.Column(db.DateTime,unique=False,nullable=True)
     #no_plate=db.Column(db.String,unique=True,nullable=True)
     parked=db.Column(db.Boolean,default=True,unique=False,nullable=False)
     spot_id=db.Column(db.Integer,db.ForeignKey('parking_spot.id'),unique=False,nullable=False)
@@ -51,17 +49,20 @@ class Reserved_spot(db.Model):
     user=db.relationship('User',back_populates='spot')
 
     spot=db.relationship('Parking_spot',back_populates='reserved')
-    data=db.relationship('Spot_data',back_populates='spot')
+    data=db.relationship('Spot_data',back_populates='spot',lazy='dynamic')
 
 #finding some way to manage the timstamp history  
-#class Spot_data(db.model):
-#    __tablename__='Spot_data'
-#    id=db.Column(db.Integer,primary_key=True,autoincrement=True)
-#    #price_till_now=db.Column(db.Integer,unique=False,nullable=False)
-#    starting_timestamp=db.Column(db.DateTime,default=lambda:datetime.now(timezone.utc),unique=False,nullable=False)
-#    ending_timestamp=db.Column(db.DateTime,unique=False,nullable=True)
-#    spot_id=db.Column(db.Integer,db.ForeignKey('Reserved_spot.id'))
-#    spot=db.relationship('Reserved_spot',back_populates='data')
+class Spot_data(db.Model):
+    __tablename__='Spot_data'
+    id=db.Column(db.Integer,primary_key=True,autoincrement=True)
+    #price_till_now=db.Column(db.Integer,unique=False,nullable=False)
+    starting_timestamp=db.Column(db.DateTime,default=lambda:datetime.now(timezone.utc),unique=False,nullable=False)
+    ending_timestamp=db.Column(db.DateTime,unique=False,nullable=True)
+    rspot_id=db.Column(db.Integer,db.ForeignKey('reserved_spot.id'),unique=False,nullable=False)
+    spot_id=db.Column(db.Integer,unique=False,nullable=False)
+    user_id=db.Column(db.Integer,db.ForeignKey('user.id'))
+    user=db.relationship('User',back_populates='data')
+    spot=db.relationship('Reserved_spot',back_populates='data')
 
 
 

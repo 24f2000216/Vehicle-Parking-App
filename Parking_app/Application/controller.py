@@ -1,6 +1,7 @@
 from flask import request,render_template,redirect,url_for,flash,Blueprint
 from werkzeug.security import generate_password_hash,check_password_hash
 from Application.model import db,User,Parking_lot,Parking_spot,Reserved_spot,Spot_data
+from datetime import datetime,timezone
 
 auth=Blueprint('auth',__name__)
 main=Blueprint('main',__name__)
@@ -78,7 +79,7 @@ def dashboard(id):
             #lot id-->add
             
             spot=Parking_lot.query.filter_by(id=add).first().spots.filter_by(is_reserved=False).first()
-            print(spot)
+        
             
 
             reserved=Reserved_spot(price_per_hour=spot.price_per_hour,spot_id=spot.id,user_id=user.id)
@@ -86,58 +87,47 @@ def dashboard(id):
             
             
             db.session.add(reserved)
+            db.session.flush()
+            data=Spot_data(rspot_id=reserved.id,spot_id=reserved.spot_id,user_id=reserved.user_id)
+            
             db.session.add(data)
             spot.is_reserved=True
             db.session.commit()
             return redirect(url_for('main.dashboard',id=id))
         elif release:
-            rspot=Reserved_spot.query.filter_by(spot_id=release).first()
+            rspot=Reserved_spot.query.filter_by(id=release).first()
             spot=Parking_spot.query.filter_by(id=release).first()
-            db.session.delete(rspot)
+            data=rspot.data.all()[-1]
+    
+            db.session.execute(db.delete(Reserved_spot).where(Reserved_spot.id==rspot.id))
+
+            data.ending_timestamp=datetime.now(timezone.utc)
+            
             spot.is_reserved=False
             db.session.commit()
             return redirect(url_for('main.dashboard',id=id))
         else:
             rspot=Reserved_spot.query.filter_by(id=park).first()
-            print(rspot)
             print(rspot.parked)
             if rspot.parked==True:
-                print('in if loop')
+                
+                print('goinng in wrong loop')
+                data=list(rspot.data)[-1]
             
                 rspot.parked=False
-                print('value changed')
+                data.ending_timestamp=datetime.now(timezone.utc)
+                
                 db.session.commit()
                 return redirect(url_for('main.dashboard',id=id))
             else:
-                print('in else loop')
+                print('creating track object')
+                data=Spot_data(rspot_id=rspot.id,user_id=id,spot_id=rspot.spot_id,starting_timestamp=datetime.now(timezone.utc))
+                db.session.add(data)
                 rspot.parked=True
-                print('value changes')
+                
+                
                 db.session.commit()
                 return redirect(url_for('main.dashboard',id=id))
-
-
-
-            
-        
-
-            
-            
-            
-
-        
-        
-
-        #return redirect(url_for('dashboard',id=id))
-            
-        
-    
-
-
-
-
-
-    
-    
     return render_template('dashboard.html',lots=lots,reserved=reserved_by,id=id)
 
 @main.route('/admin_dashboard')
@@ -207,3 +197,10 @@ def add_spot():
         return redirect(url_for('main.admin_dashboard'))
     return render_template('add_spot.html',lot_id=lot_id)
 
+@main.route('/user_info/<id>')
+def user_info(id):
+    id=id
+    user=User.query.filter_by(id=id).first()
+    data=user.data
+    print(data)
+    return render_template('user_info.html',data=data,user=user)
