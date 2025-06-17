@@ -41,9 +41,12 @@
                                 {% else %}
                                     <button type="submit" value="{{rspot.id}}" name="park">Park In</button>
                                 {% endif %}
-                                <button type="submit" value="{{rspot.spot_id}}" name="release">Release</button>
                             </form>
-                        </td>
+                            
+                             <a href="{{ url_for('main.payment', id=id, spot=rspot.id) }}"><button>Release</button></a>
+                            
+                            </td>
+
                     </tr>
                     {% endfor %}
                 </tbody>

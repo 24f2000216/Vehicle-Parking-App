@@ -94,19 +94,19 @@ def dashboard(id):
             spot.is_reserved=True
             db.session.commit()
             return redirect(url_for('main.dashboard',id=id))
-        elif release:
+            '''elif release:
             rspot=Reserved_spot.query.filter_by(id=release).first()
             spot=Parking_spot.query.filter_by(id=release).first()
             data=rspot.data.all()[-1]
     
             db.session.execute(db.delete(Reserved_spot).where(Reserved_spot.id==rspot.id))
 
-            data.ending_timestamp=datetime.now(timezone.utc)
+            data.ending_timestamp=datetime.now()
             
             spot.is_reserved=False
             db.session.commit()
-            return redirect(url_for('main.dashboard',id=id))
-        else:
+            return redirect(url_for('main.dashboard',id=id))'''
+        elif park:
             rspot=Reserved_spot.query.filter_by(id=park).first()
             print(rspot.parked)
             if rspot.parked==True:
@@ -115,13 +115,13 @@ def dashboard(id):
                 data=list(rspot.data)[-1]
             
                 rspot.parked=False
-                data.ending_timestamp=datetime.now(timezone.utc)
+                data.ending_timestamp=datetime.now()
                 
                 db.session.commit()
                 return redirect(url_for('main.dashboard',id=id))
             else:
                 print('creating track object')
-                data=Spot_data(rspot_id=rspot.id,user_id=id,spot_id=rspot.spot_id,starting_timestamp=datetime.now(timezone.utc))
+                data=Spot_data(rspot_id=rspot.id,user_id=id,spot_id=rspot.spot_id,starting_timestamp=datetime.now())
                 db.session.add(data)
                 rspot.parked=True
                 
@@ -204,3 +204,35 @@ def user_info(id):
     data=user.data
     print(data)
     return render_template('user_info.html',data=data,user=user)
+
+@main.route('/payment',methods=['POST','GET'])
+def payment():
+    id=request.args.get('id')
+    spot=request.args.get('spot')
+    rspot=Reserved_spot.query.filter_by(id=spot).first()
+    user=User.query.filter_by(id=id).first()
+    data=user.data.filter_by(rspot_id=spot).all()
+    price_of_spot=rspot.price_per_hour
+    total_hours=0
+    start=(data[0]).starting_timestamp
+    end=datetime.now()
+    total_hours+=abs(start-end).total_seconds()/3600
+    
+        
+    if request.method=='POST':
+        print(data[-1])
+        data[-1].total_price=price_of_spot*total_hours
+        spot=rspot.spot
+        spot.is_reserved=False
+        db.session.delete(rspot)
+        db.session.commit()
+        return redirect(url_for('main.dashboard',id=id))
+
+
+
+    
+        
+
+        
+    
+    return render_template('payment.html',id=id,spot=spot,price=price_of_spot*total_hours)
