@@ -7,10 +7,10 @@
 </head>
 <body>
     <form action="/add_spot" method="post">
-        <lable>Lot id</lable><p>{{lot_id}}</p>
+        <lable>Lot id</lable>
         <lable>Enter spot number</lable>
-        <input type="hidden" name="lot_id" value="{{ lot_id }}">
-        <input type="number" plceholder="add spot" name="spot">
+        <input type="hidden" value="{{lot_id}}" name="lot_id">
+        <input type="number" plceholder="add spot" name="spot_number">
         <lable>Enter Price_per_hour</lable>
         <input type="number" placeholder="price" name="price">
         <input type="submit">

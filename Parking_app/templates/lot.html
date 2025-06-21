@@ -29,8 +29,9 @@
             </table>
             <button type="button"><a href="{{ url_for('main.add_spot',lot_id=lot.id) }}">Add Spot</a> </button>
     </div>
-    <form action="/lot" method="post">
-        <input type="hidden" name="id" value="{{lot.id}}">
+    
+    <form action="{{url_for('main.delete_lot',lot_id=lot.id)}}" method="post">
+        
         <button type="submit">Delete</button>
         
     </form>

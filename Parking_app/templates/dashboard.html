@@ -14,7 +14,8 @@
         {% endif %}
     {% endwith %}
     <div>
-        <section id="lot">
+        <p><a href="/profile?user_id={{user.id}}">Profile</a>  </p>
+        <section id="reserved_lot">
             <table>
                 <thead>
                     <tr>
@@ -27,25 +28,33 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {%  for rspot in reserved %}
+                    {%  for reserved_spot in user_spot %}
+                        {% if not reserved_spot.is_released %}
                     <tr>
-                        <td>{{rspot.id}}</td>
-                        <td>{{rspot.price_per_hour}}</td>
-                        <td>{{rspot.starting_stamp}}</td>
-                        <td>{{rspot.spot_id}}</td>
+                        <td>
+                            <a href="{{url_for('main.release_spot',user_id=user.id,reserved_spot_id=reserved_spot.id)}}">{{reserved_spot.id}}</a>
+                        </td>
+                        <td>{{reserved_spot.price_per_hour}}</td>
+                        <td>{{reserved_spot.starting_stamp}}</td>
+                        <td>{{reserved_spot.spot_id}}</td>
                         
                         <td>
-                            <form action="/dashboard/{{id}}" method="post">
-                                {% if rspot.parked %}
-                                    <button type="submit" value="{{rspot.id}}" name="park">Park Out</button>
+                            <form action="/user_dashboard?user_id={{user.id}}&reserved_spot_id={{reserved_spot.id}}" method="post">
+                                {% if reserved_spot.parked %}
+                                    <input type="hidden" name="user_id" value="{{user.id}}">
+                                    <button type="submit" value="{{reserved_spot.id}}" name="reserved_spot_id">Park Out</button>
+                               
                                 {% else %}
-                                    <button type="submit" value="{{rspot.id}}" name="park">Park In</button>
+                                <a href="{{url_for('main.park',user_id=user.id,reserved_spot_id=reserved_spot.id)}}"><button type="button">Park In</button></a>
+
                                 {% endif %}
                             </form>
+                                                                
                             
-                             <a href="{{ url_for('main.payment', id=id, spot=rspot.id) }}"><button>Release</button></a>
+                             
                             
                             </td>
+                            {% endif%}
 
                     </tr>
                     {% endfor %}
@@ -71,10 +80,7 @@
                         <td>{{lot.address}}</td>
                         <td>{{lot.pincode}}</td>
                         <td>
-                            <form action="/dashboard/{{id}}" method="post">
-                            
-                                <button type="submit" name="add" value='{{lot.id}}'>Add Lot</button>
-                            </form>
+                            <a href="{{url_for('main.book_spot',lot_id=lot.id,user_id=user.id)}}"><button>Book Spot</button></a>
                         </td>
                     </tr>
                     {% endfor %}

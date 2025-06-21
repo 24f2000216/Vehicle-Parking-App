@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Spot</title>
+</head>
+<body>
+    <p>{{lot_id}}</p>
+    <p>{{user_id}}</p>
+    <p>{{spot_id}}</p>
+    <p>{{location}}</p>
+    <p>{{price}}</p>
+    <form action="/book_spot?user_id={{user_id}}&lot_id={{lot_id}}" method="post">
+        <input type="hidden" name="user_id" value="{{user_id}}">
+        <input type="hidden" name="lot_id" value="{{lot_id}}">
+        <input type="text" name="spot_id" value="{{spot_id}}"  placeholder="{{spot_id}}">
+        <input type="text" name="location"  value="{{location}}" placeholder="{{location}}">
+        <input type="text" name="price_per_hour" value="{{price}}" placeholder="{{price}}">
+        <input type="text" name="vehicle_company" >
+        <input type="text" name="vehicle_no_plate">
+        <input type="submit">
+
+    </form>
+    
+</body>
+</html>

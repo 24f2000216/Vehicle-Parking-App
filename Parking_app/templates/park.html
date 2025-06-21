@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <form action="/park?user_id={{user_id}}&reserved_spot_id={{reserved_spot_id}}" method="post">
+        <input type="hidden" name="user_id" value="{{user_id}}">
+        <input type="hidden" name="reserved_spot_id" value="{{reserved_spot_id}}">
+        <input type="text"   name="spot_id" value="{{spot.id}}" placeholder="{{spot.id}}">
+        <input type="text"   name="spot_price" value="{{spot.price_per_hour}}" placeholder="{{spot.id}}">
+        <input type="text" name="vehicle_company">
+        <input type="text" name="vehicle_no_plate">
+        <input type="submit">
+    </form>
+    
+</body>
+</html>

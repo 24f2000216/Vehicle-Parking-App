@@ -19,7 +19,7 @@ def create_admin():
     if not admin:
         password=generate_password_hash('12345',salt_length=16)
     
-        admin=User(name='Admin',email='Admin@gmail.com',password=password,role='Admin')
+        admin=User(name='Admin',email='Admin@gmail.com',password=password,role='Admin',contact='0000000000')
         db.session.add(admin)
         db.session.commit()
         

@@ -22,6 +22,12 @@
             <a href="#spot"><li>Spot</li></a>
         </ui>
     </navbar>
+    <p>
+        <form action="/admin" method="post">
+            <input type="submit" value="1" name="user">
+        </form>
+
+    </p>
     <div>
         <section id="home">
 
@@ -43,7 +49,7 @@
                     {% for user in users %}
                     
                     <tr>
-                        <td><a href="{{url_for('main.user_info',id=user.id)}}">{{user.name}}</a>  </td>
+                        <td>{{user.name}}  </td>
                         <td>{{user.email}}</td>
                         <td>{{user.created_at}}</td>
                         <td>{{user.last_seen}}</td>
@@ -74,7 +80,7 @@
                         <td>{{lot.max_spot}}</td>
                         <td>{{lot.created_at}}</td>
                         <td>{{lot.address}}</td>
-                        <td>{{lot.pincode}}</td>
+                        <td>{{lot.pin_code}}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -85,8 +91,17 @@
     </div>
     <div>
         <section id="spot">
-            <table>
+           
+            
+            <div>
+                 {%  for lot in lots %}
+                
+                <table>
+                
+                 
                 <thead>
+                    <h2>lot address:{{lot.address}}</h2>
+
                     <tr>
                         <th>id</th>
                         <th>price_per_hour</th>
@@ -98,10 +113,10 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {%  for lot in lots %}
+                    
                         {% for spot in lot.spots %}
                         <tr>
-                            <td>{{spot.id}}</td>
+                            <a href="{{ url_for('main.add_spot',lot_id=lot.id)}}"><td>{{spot.id}}</td></a>
                             <td>{{spot.price_per_hour}}</td>
                             <td>{{spot.created_at}}</td>
                             <td>{{spot.is_reserved}}</td>
@@ -114,40 +129,13 @@
                     {% endfor %}
                 </tbody>
             </table>
+            </div>
+            
             
             
         </section>
     </div>
-    <section id="reserved">
-            <table>
-                <thead>
-                    <tr>
-                        <th>id</th>
-                        <th>price_per_hour</th>
-                        <th>strating_timestamp</th>
-                        <th>ending_timestamp</th>
-                        <th>spot_id</th>
-                        <th>user_id</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {%  for spot in spots %}
-                        {% for rspot in spot.reserved %}
-                        <tr>
-                            <td>rspot.id</td>
-                            <td>rspot.price_per_hour</td>
-                            <td>rspot.starting_timestamp</td>
-                            <td>rspot.ending_timestamp</td>
-                            <td>rspot.spot_id</td>
-                            <td>rspot.user_id</td>
-                        </tr>
-                        {% endfor %}
-                    
-                    {% endfor %}
-                </tbody>
-            </table>
-            
-        </section>
+    
     </div>
     
 </body>

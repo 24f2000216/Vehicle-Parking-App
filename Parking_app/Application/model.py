@@ -11,16 +11,36 @@ class User(db.Model):
     name=db.Column(db.String,unique=False,nullable=False)
     email=db.Column(db.String,unique=True,nullable=False)
     password=db.Column(db.String,unique=False,nullable=False)
+    contact=db.Column(db.String,unique=True,nullable=False)
     created_at=db.Column(db.DateTime,default=lambda:datetime.now(),unique=False,nullable=False)
     is_active=db.Column(db.Boolean,default=True,unique=False,nullable=False)
     last_seen=db.Column(db.DateTime,default=lambda:datetime.now(),unique=False,nullable=False)
     role=db.Column(db.String,default='user',unique=False,nullable=False)
     spot=db.relationship('Reserved_spot',back_populates='user',cascade='all,delete-orphan',lazy='dynamic')
     data=db.relationship('Spot_data',back_populates='user',lazy='dynamic')
+
+    def give_data(self):
+        return {
+           'Name':self.name,
+           'Email':self.email,
+           'Contact Details':self.contact,
+           'Registered Data':str(self.created_at)[:10],
+           'Registered Time':str(self.created_at)[11:16],
+           #'Current No of Spot': len(self.spot),
+
+
+        }
+
+
+
+
+
 class Parking_lot(db.Model):
     __tablename__='parking_lot'
     id=db.Column(db.Integer,primary_key=True,autoincrement=True)
+    location=db.Column(db.String,unique=False,nullable=False)
     max_spot=db.Column(db.Integer,unique=False,nullable=False)
+    avg_price=db.Column(db.Integer,unique=False,nullable=False)
     created_at=db.Column(db.DateTime,default=datetime.now(),unique=False,nullable=False)
     address=db.Column(db.String,unique=False,nullable=False)
     pin_code=db.Column(db.String,unique=False,nullable=False)
@@ -41,8 +61,13 @@ class Reserved_spot(db.Model):
     __tablename__='reserved_spot'
     id=db.Column(db.Integer,primary_key=True,autoincrement=True)
     price_per_hour=db.Column(db.Integer,unique=False,nullable=False)
-    #no_plate=db.Column(db.String,unique=True,nullable=True)
+    starting_timestamp=db.Column(db.DateTime,default=lambda:datetime.now(),unique=False,nullable=False)
+    ending_timestamp=db.Column(db.DateTime,unique=False,nullable=True)
+    vehicle_no_plate=db.Column(db.String,unique=True,nullable=True)
+    vehicle_company=db.Column(db.String,unique=False,nullable=True)
     parked=db.Column(db.Boolean,default=True,unique=False,nullable=False)
+    is_released=db.Column(db.Boolean,default=False,unique=False,nullable=False)
+    total_price=db.Column(db.Integer,unique=False,nullable=True)
     spot_id=db.Column(db.Integer,db.ForeignKey('parking_spot.id'),unique=False,nullable=False)
     user_id=db.Column(db.Integer,db.ForeignKey('user.id'),unique=False,nullable=False)
     
@@ -50,14 +75,34 @@ class Reserved_spot(db.Model):
 
     spot=db.relationship('Parking_spot',back_populates='reserved')
     data=db.relationship('Spot_data',back_populates='spot',lazy='dynamic')
+    def give_data(self):
+        user=self.user
+        return {
+                'Reserved_spot_id':self.id,
+                'Spot_id':self.spot_id,
+                'User_id':self.user_id,
+                'Name':user.name,
+                'Email':user.email,
+                'Contact':user.contact,
+                'Registered Data':str(user.created_at)[:10],
+                'Registered Time':str(user.created_at)[11:16],
+                'Alloted_Data':str(self.starting_timestamp)[:10],
+                'Alloted Time':str(self.starting_timestamp)[11:16],
+                'Release Data':str(self.ending_timestamp)[:10],
 
+                'Release Time':str(self.ending_timestamp)[10:16],
+                'price':self.total_price
+            }
+        
 #finding some way to manage the timstamp history  
 class Spot_data(db.Model):
     __tablename__='Spot_data'
     id=db.Column(db.Integer,primary_key=True,autoincrement=True)
-    #price_till_now=db.Column(db.Integer,unique=False,nullable=False)
+    price_till_now=db.Column(db.Integer,unique=False,nullable=True)
     starting_timestamp=db.Column(db.DateTime,default=lambda:datetime.now(),unique=False,nullable=False)
     ending_timestamp=db.Column(db.DateTime,unique=False,nullable=True)
+    vehicle_no_plate=db.Column(db.String,unique=False,nullable=True)
+    vehicle_company=db.Column(db.String,unique=False,nullable=True)
     rspot_id=db.Column(db.Integer,db.ForeignKey('reserved_spot.id'),unique=False,nullable=True)
     spot_id=db.Column(db.Integer,unique=False,nullable=False)
     user_id=db.Column(db.Integer,db.ForeignKey('user.id'))
