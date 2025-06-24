@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search</title>
+</head>
+<body>
+    {% if users %}
+        {% for user in users %}
+           <table>
+              <thead>
+                  <tr>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Email</th>
+                      <th>Contact</th>
+                      <th>Registered on</th>
+                  </tr>
+              </thead>
+              <tbody>
+                <tr>
+                    <th>{{user.name}}</th>
+                    <th>{{user.email}}</th>
+                    <th>{{user.contact}}</th>
+                    <th>{{user.created_at.strftime('%Y-%m-%d')}}</th>
+                </tr>
+              </tbody>
+           </table>
+            
+        {% endfor %}
+    {% endif %}
+    {% if lots %}
+        {% for lot in lots %}
+        <table>
+              <thead>
+                  <tr>
+                      <th>location</th>
+                      <th>no of  spot</th>
+                      <th>Addrerss</th>
+                      <th>pin code</th>
+                      <th>created at</th>
+                  </tr>
+              </thead>
+              <tbody>
+                <tr>
+                    <th>{{lot.location}}</th>
+                    <th>{{lot.max_spot}}</th>
+                    <th>{{lot.address}}</th>
+                    <th>{{lot.pin_code}}</th>
+                    <th>{{lot.created_at.strftime('%Y-%m-%d')}}</th>
+                </tr>
+              </tbody>
+           </table>
+             
+        {% endfor %}
+    {% endif %}
+    {% if spot %}
+        <table>
+              <thead>
+                  <tr>
+                      
+                      <th>spot id</th>
+                      <th>created_at</th>
+                      <th>is_reserved</th>
+                      <th>price _per Hour</th>
+                      <th>lot_id</th>
+                      
+                   
+                  </tr>
+              </thead>
+              <tbody>
+                <tr>
+                    <th>{{spot.id}}</th>
+                    <th>{{spot.created_at.strftime('%Y-%m-%d')}}</th>
+                    <th>{{spot.is_reserved}}</th>
+                    <th>{{spot.price_per_hour}}</th>
+                    <th>{{spot.lot_id}}</th>
+                </tr>
+              </tbody>
+           </table>
+
+    {% endif %}
+    {% if not users and not lots and not spot %}
+       <p>No results found</p>
+    {% endif %}
+    
+    
+</body>
+</html>

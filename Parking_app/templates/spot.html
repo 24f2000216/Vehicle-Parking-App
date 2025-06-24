@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spot</title>
+</head>
+<body>
+    <div>
+        <p>{{spot.id}}</p>
+        <p>{{spot.lot_id}}</p>
+        <p>{{spot.created_at.strftime('%Y-%m-%d')}}</p>
+        <p>{{spot.created_at.strftime('%H:%M:%S')}}</p>
+        <p>{{spot.price_per_hour}}</p>
+        {% if spot.is_reserved %}
+            <p>{{spot.is_reserved}}</p>
+        
+        
+            <p>{{rspot.starting_timestamp.strftime('%Y-%m-%d')}}</p>
+             <p>{{rspot.starting_timestamp.strftime('%H:%M:%S')}}</p>
+        
+        {% if  rspot.is_released %}
+        
+            <p>{{rspot.ending_timestamp.strftime('%Y-%m-%d')}}</p>
+            <p>{{rspot.ending_timestamp.strftime('%H:%M:%S')}}</p>
+        
+        
+        {% else %}
+            <p>{{rspot.parked}}</p>
+            <p>rspot.parked</p>
+
+        {% endif %}
+        <p>{{rspot.user_id}}</p>
+        {% else %}
+        <p>{{spot.is_reserved}}</p>
+        {% endif %}
+
+    </div>
+    
+</body>
+</html>

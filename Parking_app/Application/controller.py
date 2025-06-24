@@ -1,10 +1,10 @@
-from flask import request,render_template,redirect,url_for,flash,Blueprint,Response,jsonify
+from flask import request,render_template,redirect,url_for,flash,Blueprint,Response,jsonify,send_file
 from werkzeug.security import generate_password_hash,check_password_hash
 from Application.model import db,User,Parking_lot,Parking_spot,Reserved_spot,Spot_data
 from flask_restful import Api,abort,Resource,reqparse,fields,marshal_with
 import pandas as pd
 from datetime import datetime,timezone
-import os
+from io import BytesIO
 
 auth=Blueprint('auth',__name__)
 main=Blueprint('main',__name__)
@@ -24,26 +24,6 @@ def get_data():
 
 
 #first set_up Authentication routes
-'''@auth.route('/login',methods=['POST','GET'])
-def login():
-    if request.method=='POST':
-        email=request.form.get('email')
-        password=request.form.get('password')
-    
-        #search for user in database
-        user=User.query.filter_by(email=email).first()
-        #print(check_password_hash(user.password,password))
-        if user:#if either the user not exist or the entered password is wrong then flash massage
-            if check_password_hash(user.password,password):
-                if user.role=='Admin':
-                    return redirect(url_for('main.admin_dashboard'))
-                
-                return redirect(url_for('main.dashboard',id=user.id))
-            flash('Wrong Password','error')
-            return redirect(url_for('auth.login'))
-        flash('user not exist','error')
-        return redirect(url_for('auth.login'))
-    return render_template('login.html')'''
 
 class Login(Resource):
     def get(self):
@@ -105,130 +85,55 @@ class Register(Resource):
         flash('user successfully created')
         return redirect(url_for('auth.login'))
 
-
-
-
-
-
-
-
-
-
-'''@auth.route('/register',methods=['POST','GET'])
-def register():
-    if request.method=='POST':
-        name=request.form.get('name')
-        email=request.form.get('email')
-        password=request.form.get('password')
-        print('successfully got data from the fomr')
-
-        hash_pass=generate_password_hash(password,salt_length=16)
-        print(hash_pass)
-        
-        #check if the user already exist
-        user=User.query.filter_by(email=email).first()
-        print(user)
-        print('check user already exist')
-        if user:
-            flash('User Alredy exist','error')
-            return redirect(url_for('auth.register'))
-        #if user not exist means a new user
-        print('creating user object')
-        new_user=User(name=name,email=email,password=hash_pass)
-        print('user object created')
-        db.session.add(new_user)
-        print('add in session')
-        db.session.commit()
-        flash('Registration successfull','success')
-        return redirect(url_for('auth.login'))
-    return render_template('register.html')'''
-
-
-#set main routes
-@main.route('/')
-def home():
-    return render_template('home.html')
-
-@main.route('/dashboard/<id>',methods=['POST','GET'])
-def dashboard(id):
-    id=id
-    user=User.query.filter_by(id=id).first()#user object
-    reserved_by=user.spot.all()
-
-    lots=Parking_lot.query.all()
-    if request.method=='POST':
-        release=request.form.get('release')#lot id
-        park=request.form.get('park')
-        add=request.form.get('add')#lot id
-    
-        if add:
-            #lot id-->add
-            
-            spot=Parking_lot.query.filter_by(id=add).first().spots.filter_by(is_reserved=False).first()
-        
-            
-
-            reserved=Reserved_spot(price_per_hour=spot.price_per_hour,spot_id=spot.id,user_id=user.id)
-            
-            
-            
-            db.session.add(reserved)
-            db.session.flush()
-            data=Spot_data(rspot_id=reserved.id,spot_id=reserved.spot_id,user_id=reserved.user_id)
-            
-            db.session.add(data)
-            spot.is_reserved=True
-            db.session.commit()
-            return redirect(url_for('main.dashboard',id=id))
-            '''elif release:
-            rspot=Reserved_spot.query.filter_by(id=release).first()
-            spot=Parking_spot.query.filter_by(id=release).first()
-            data=rspot.data.all()[-1]
-    
-            db.session.execute(db.delete(Reserved_spot).where(Reserved_spot.id==rspot.id))
-
-            data.ending_timestamp=datetime.now()
-            
-            spot.is_reserved=False
-            db.session.commit()
-            return redirect(url_for('main.dashboard',id=id))'''
-        elif park:
-            rspot=Reserved_spot.query.filter_by(id=park).first()
-            print(rspot.parked)
-            if rspot.parked==True:
-                
-                print('goinng in wrong loop')
-                data=list(rspot.data)[-1]
-            
-                rspot.parked=False
-                data.ending_timestamp=datetime.now()
-                
-                db.session.commit()
-                return redirect(url_for('main.dashboard',id=id))
-            else:
-                print('creating track object')
-                data=Spot_data(rspot_id=rspot.id,user_id=id,spot_id=rspot.spot_id,starting_timestamp=datetime.now())
-                db.session.add(data)
-                rspot.parked=True
-                
-                
-                db.session.commit()
-                return redirect(url_for('main.dashboard',id=id))
-    return render_template('dashboard.html',lots=lots,reserved=reserved_by,id=id)
-
 class Admin(Resource):
     def get(self):
         users=User.query.filter_by(role='user').all()
         lots=Parking_lot.query.all()
         return Response(render_template('admin_dashboard.html',users=users,lots=lots),mimetype='text/html')
     def post(self):
+        data=get_data()
+        key=data['search']
+        return redirect(url_for('main.search',key=key))
+
+        
+        
+class Search(Resource):
+    def get(self):
+        parser=reqparse.RequestParser()
+        parser.add_argument('key',type=str,location='args')
+        arg=parser.parse_args()
+        users=User.query.filter_by(name=arg['key']).all()
+        lots=Parking_lot.query.filter_by(location=arg['key']).all()
+        spot=Parking_spot.query.filter_by(id=arg['key']).first()
+
     
+
+        return Response(render_template('search.html',users=users,lots=lots,spot=spot))
+class Download(Resource):
+    def post(self):
         data={}
-        data['user']=[]
+        data['name']=[]
+        data['email']=[]
+        data['Contact details']=[]
+        data['registration date']=[]
+        data['registration time']=[]
         users=User.query.filter_by(role='user').all()
         for user in users:
-            data['user'].append(user.give_data())
-        excel=pd.DataFrame(data)
+            details=user.give_data()
+            data['name'].append(details['Name'])
+            data['email'].append(details['Email'])
+            data['Contact details'].append(details['Contact Details'])
+            data['registration date'].append(details['Registered Data'])
+            data['registration time'].append(details['Registered Time'])
+        print(data)
+        csv=pd.DataFrame(data)
+        Data=csv.to_csv(index=False).encode('utf-8-sig')
+        result=BytesIO()
+        result.write(Data)
+        
+        result.seek(0)
+        return send_file(result,as_attachment=True,download_name='result.csv',mimetype='text/csv')
+
         
 
 
@@ -293,7 +198,17 @@ class Delete_Lot(Resource):
         db.session.commit()
         return redirect(url_for('main.admin'))
 
+class Spot(Resource):
+    def get(self):
+        parser=reqparse.RequestParser()
+        parser.add_argument('spot_id',type=str,location='args')
+        arg=parser.parse_args()
+        spot=Parking_spot.query.filter_by(id=arg['spot_id']).first()
+        
+        rspot=spot.reserved.first()
+        
 
+        return Response(render_template('spot.html',spot=spot,rspot=rspot),mimetype='text/html')
 class Add_Spot(Resource):
     def get(self):
         parser=reqparse.RequestParser()
@@ -336,7 +251,9 @@ class User_Dashboard(Resource):
         Data=get_data()    
         #make a simple procedure to park in and park out
         reserved_spot=Reserved_spot.query.filter_by(id=Data['reserved_spot_id']).first()
+        
         reserved_spot.parked=False
+        spot=reserved_spot.spot
         data=reserved_spot.data.all()
         
         spot_data=data[-1]
@@ -347,6 +264,8 @@ class User_Dashboard(Resource):
         total_price=round(total_hours*price,2)
         
         spot_data.price_till_now=total_price
+        new_spot_data=Spot_data(rspot_id=reserved_spot.id,spot_id=spot.id)
+        db.session.add(new_spot_data)
         db.session.commit()
         if request.is_json:
             print('request is json')
@@ -378,8 +297,11 @@ class Park(Resource):
         reserved_spot.vehicle_company=Data['vehicle_company']
         reserved_spot.vehicle_no_plate=Data['vehicle_no_plate']
         reserved_spot.parked=True
-        spot_data=Spot_data(rspot_id=reserved_spot.id,spot_id=Data['spot_id'],user_id=Data['user_id'],vehicle_no_plate=Data['vehicle_no_plate'],vehicle_company=Data['vehicle_company'])
-        db.session.add(spot_data)
+        spot_data=reserved_spot.data.order_by(Spot_data.starting_timestamp.asc()).all()
+        data=spot_data[-1]
+        data.vehicle_company=Data['vehicle_company']
+        data.vehicle_no_plate=Data['vehicle_no_plate']
+        
         db.session.commit()
         return redirect(url_for('main.user_dashboard',user_id=Data['user_id']))
 
@@ -488,8 +410,8 @@ class Profile(Resource):
         parser.add_argument('user_id',type=str,location='args')
         arg=parser.parse_args()
         user=User.query.filter_by(id=arg['user_id']).first()
-        data=user.spot.order_by(Reserved_spot.id.asc()).all()
-        return Response(render_template('profile.html',user=user,data=data),mimetype='text/html')
+    
+        return Response(render_template('profile.html',user=user),mimetype='text/html')
     def post(self):
         Data=get_data()
         Data['user_id']=int(Data['user_id'])
@@ -507,6 +429,16 @@ class Profile(Resource):
         flash('wrong password')
         return redirect(url_for('main.profile',user_id=Data['user_id']))
     
+class User_Info(Resource):
+    def get(self):
+        parser=reqparse.RequestParser()
+        parser.add_argument('user_id',type=str,location='args')
+        arg=parser.parse_args()
+        user=User.query.filter_by(id=arg['user_id']).first()
+        reserved_spot=user.spot.order_by(Reserved_spot.id.asc()).all()
+        
+        return Response(render_template('user_info.html',user=user,reserved_spot=reserved_spot),mimetype='text/html')
+  
 
 
         
@@ -578,3 +510,6 @@ main_api.add_resource(Book_Spot,'/book_spot')
 main_api.add_resource(Park, '/park')
 main_api.add_resource(Release_Spot,'/release_spot')
 main_api.add_resource(Profile,'/profile')
+main_api.add_resource(Search,'/search')
+main_api.add_resource(Spot,'/spot')
+main_api.add_resource(User_Info,'/user_info')

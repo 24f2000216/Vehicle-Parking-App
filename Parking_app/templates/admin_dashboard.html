@@ -22,12 +22,12 @@
             <a href="#spot"><li>Spot</li></a>
         </ui>
     </navbar>
-    <p>
-        <form action="/admin" method="post">
-            <input type="submit" value="1" name="user">
-        </form>
-
-    </p>
+    
+    <form action="/admin" method="post">
+        <input name="search" type="search">
+        <input type="submit">
+    
+    </form>
     <div>
         <section id="home">
 
@@ -49,7 +49,7 @@
                     {% for user in users %}
                     
                     <tr>
-                        <td>{{user.name}}  </td>
+                        <td><a href='{{url_for("main.user_info",user_id=user.id) }}'>{{user.name}}</a></td>
                         <td>{{user.email}}</td>
                         <td>{{user.created_at}}</td>
                         <td>{{user.last_seen}}</td>
@@ -116,7 +116,7 @@
                     
                         {% for spot in lot.spots %}
                         <tr>
-                            <a href="{{ url_for('main.add_spot',lot_id=lot.id)}}"><td>{{spot.id}}</td></a>
+                            <td><a href="{{ url_for('main.spot',spot_id=spot.id) }}">{{spot.id}}</a></td>
                             <td>{{spot.price_per_hour}}</td>
                             <td>{{spot.created_at}}</td>
                             <td>{{spot.is_reserved}}</td>
