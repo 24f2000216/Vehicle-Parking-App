@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .garage .start{
+            display: block;
+            width:100%;
+            height:40px;
+            font-family: serif;
+            font-size: 25px;
+            padding-left: 20px;
+            font-weight: 500;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+
+    <title>Document</title>
+</head>
+
+<body>
+    <aside>
+        <section class="top" id="top">
+            <svg class="icon" viewBox="0 0 24 24">
+  <path d="m21,20.5c0,.828-.672,1.5-1.5,1.5s-1.5-.672-1.5-1.5.672-1.5,1.5-1.5,1.5.672,1.5,1.5ZM1.5,3c-.828,0-1.5.672-1.5,1.5s.672,1.5,1.5,1.5,1.5-.672,1.5-1.5-.672-1.5-1.5-1.5ZM6.5,0c-.828,0-1.5.672-1.5,1.5s.672,1.5,1.5,1.5,1.5-.672,1.5-1.5-.672-1.5-1.5-1.5Zm16.5,8.998c.42,0,.796.263.94.657.144.394.026.837-.295,1.107l-2.365,1.927.978,2.98c.134.403-.002.847-.339,1.107-.338.259-.801.277-1.156.046l-2.753-1.793-2.708,1.813c-.169.113-.363.169-.557.169-.211,0-.423-.066-.6-.199-.34-.254-.482-.696-.354-1.1l.94-3.015-2.377-1.934c-.32-.271-.437-.713-.292-1.107.145-.393.52-.655.939-.655h2.999l1.062-2.852c.146-.391.52-.651.937-.651s.791.259.937.651l1.062,2.852h3l.002-.002Zm-15.351.204c.249-.265.503-.527.764-.789,2.611-2.611,5.482-4.629,8.084-5.681,2.259-.914,4.099-.969,4.919-.149.809.809.597,2.367.399,3.224-.125.538.21,1.075.749,1.2.542.127,1.075-.211,1.2-.749.646-2.79-.151-4.308-.933-5.089-1.449-1.45-3.965-1.554-7.083-.291-2.845,1.15-5.952,3.324-8.749,6.122-.277.276-.546.555-.808.835-.378.402-.357,1.035.045,1.413.193.181.439.271.684.271.267,0,.533-.106.729-.316Zm5.569,11.063c.445-.328.54-.954.212-1.398-.327-.444-.954-.539-1.398-.213-4.076,3.002-8.049,4.163-9.451,2.763-.593-.593-.628-1.586-.553-2.314.057-.55-.343-1.041-.892-1.098-.548-.048-1.041.343-1.097.893-.171,1.664.219,3.024,1.129,3.934.777.777,1.866,1.155,3.175,1.155,2.409,0,5.561-1.281,8.875-3.721Zm-5.795-7.401l-1.899-.7-.725-1.924c-.148-.442-.626-.681-1.068-.533-.251.084-.449.281-.533.533l-.717,1.906-1.905.718c-.442.148-.681.626-.533,1.068.084.251.281.449.533.533l1.923.724.699,1.898c.084.251.281.449.533.533.442.148.92-.091,1.068-.533l.707-1.916,1.918-.706c.251-.084.449-.281.533-.533.148-.442-.091-.92-.533-1.068Z"/>
+</svg>
+
+            <span class="text">Admin</span class="text">
+        </section>
+        <section class="sidebar">
+            <ui class="box">
+                <li>
+                    <a href="/admin">
+                        <svg class="icon" viewBox="0 0 24 24" width="512" height="512">
+    <path d="M23.121,9.069,15.536,1.483a5.008,5.008,0,0,0-7.072,0L.879,9.069A2.978,2.978,0,0,0,0,11.19v9.817a3,3,0,0,0,3,3H21a3,3,0,0,0,3-3V11.19A2.978,2.978,0,0,0,23.121,9.069ZM15,22.007H9V18.073a3,3,0,0,1,6,0Zm7-1a1,1,0,0,1-1,1H17V18.073a5,5,0,0,0-10,0v3.934H3a1,1,0,0,1-1-1V11.19a1.008,1.008,0,0,1,.293-.707L9.878,2.9a3.008,3.008,0,0,1,4.244,0l7.585,7.586A1.008,1.008,0,0,1,22,11.19Z"/>
+</svg>
+                        <span class="text">Dashboard</span class="text">
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin_lot">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="m24 19.732c0-1.265-.216-2.51-.642-3.699l-.969-2.715c-.708-1.985-2.601-3.318-4.709-3.318h-2.361c-2.108 0-4.001 1.333-4.709 3.318l-.969 2.714c-.426 1.19-.642 2.436-.642 3.7 0 1.158.877 2.106 2 2.241v.527c0 .827.673 1.5 1.5 1.5s1.5-.673 1.5-1.5v-.5h5v.5c0 .827.673 1.5 1.5 1.5s1.5-.673 1.5-1.5v-.527c1.123-.134 2-1.082 2-2.241zm-8.681-7.732h2.361c1.265 0 2.4.8 2.826 1.99l.36 1.01h-8.733l.36-1.01c.426-1.19 1.562-1.99 2.826-1.99zm6.413 8h-10.464c-.147 0-.268-.12-.268-.268 0-.931.151-1.847.433-2.732h1.567v1c0 .553.447 1 1 1s1-.447 1-1v-1h3v1c0 .553.447 1 1 1s1-.447 1-1v-1h1.567c.282.885.433 1.801.433 2.732 0 .147-.12.268-.268.268zm-13.732 3c0 .553-.447 1-1 1h-2c-2.757 0-5-2.243-5-5v-14c0-2.757 2.243-5 5-5h6c2.757 0 5 2.243 5 5v2c0 .553-.447 1-1 1s-1-.447-1-1v-2c0-1.654-1.346-3-3-3h-6c-1.654 0-3 1.346-3 3v14c0 1.654 1.346 3 3 3h2c.553 0 1 .447 1 1zm-1-9c0 .553-.447 1-1 1h-1c-.553 0-1-.447-1-1s.447-1 1-1h1c.553 0 1 .447 1 1zm0 4c0 .553-.447 1-1 1h-1c-.553 0-1-.447-1-1s.447-1 1-1h1c.553 0 1 .447 1 1zm0-12c0 .553-.447 1-1 1h-1c-.553 0-1-.447-1-1s.447-1 1-1h1c.553 0 1 .447 1 1zm4-1c.553 0 1 .447 1 1s-.447 1-1 1h-1c-.553 0-1-.447-1-1s.447-1 1-1zm-4 5c0 .553-.447 1-1 1h-1c-.553 0-1-.447-1-1s.447-1 1-1h1c.553 0 1 .447 1 1z"/></svg>
+                        <span class="text"> Manage Lot</span class="text">
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin_spot">
+                        <svg class="icon" viewBox="0 0 24 24" width="512" height="512"><path d="M23.891,6.454a1,1,0,0,1-1.346.437L13.752,2.4a4.02,4.02,0,0,0-3.517.007l-8.78,4.48a1,1,0,0,1-.91-1.782L9.339.623A6.043,6.043,0,0,1,14.648.616l8.807,4.493A1,1,0,0,1,23.891,6.454ZM22.078,13.12A7.022,7.022,0,0,1,23,16.594V18a4,4,0,0,1-2,3.463V22a2,2,0,0,1-4,0H7a2,2,0,0,1-4,0v-.537A4,4,0,0,1,1,18V16.594a7.022,7.022,0,0,1,.922-3.474L3.98,9.52A5.013,5.013,0,0,1,8.321,7h7.358A5.013,5.013,0,0,1,20.02,9.52ZM3.723,14H20.277l-1.993-3.488A3.009,3.009,0,0,0,15.679,9H8.321a3.009,3.009,0,0,0-2.6,1.512ZM21,16.594A5.119,5.119,0,0,0,20.964,16H19v1a1,1,0,0,1-2,0V16H7v1a1,1,0,0,1-2,0V16H3.036A5.119,5.119,0,0,0,3,16.594V18a2,2,0,0,0,2,2H19a2,2,0,0,0,2-2Z"/></svg>
+
+                        <span class="text">Manage Spot</span class="text">
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                         <svg class="icon" viewBox="0 0 24 24" width="512" height="512"><path d="M11.476,15a1,1,0,0,0-1,1v3a3,3,0,0,1-3,3H5a3,3,0,0,1-3-3V5A3,3,0,0,1,5,2H7.476a3,3,0,0,1,3,3V8a1,1,0,0,0,2,0V5a5.006,5.006,0,0,0-5-5H5A5.006,5.006,0,0,0,0,5V19a5.006,5.006,0,0,0,5,5H7.476a5.006,5.006,0,0,0,5-5V16A1,1,0,0,0,11.476,15Z"/><path d="M22.867,9.879,18.281,5.293a1,1,0,1,0-1.414,1.414l4.262,4.263L6,11a1,1,0,0,0,0,2H6l15.188-.031-4.323,4.324a1,1,0,1,0,1.414,1.414l4.586-4.586A3,3,0,0,0,22.867,9.879Z"/></svg>
+
+                        <span class="text">LogOut</span class="text">
+                    </a>
+                </li>
+
+            </ui>
+        </section>
+    </aside>
+    <nav>
+        <form class="form" action="/admin" method="post">
+            <input type="search" name="search" placeholder="Search...">
+            <button class="bt"><span class="material-symbols-outlined">
+                    search
+                </span></button>
+        </form>
+        <div class="profile">
+
+
+            <a href='#'>
+                <button class="bt">
+                    <svg class="icon" viewBox="0 0 24 24" width="512" height="512">
+                        <path d="m12,0C5.383,0,0,5.383,0,12s5.383,12,12,12,12-5.383,12-12S18.617,0,12,0Zm-4,21.164v-.164c0-2.206,1.794-4,4-4s4,1.794,4,4v.164c-1.226.537-2.578.836-4,.836s-2.774-.299-4-.836Zm9.925-1.113c-.456-2.859-2.939-5.051-5.925-5.051s-5.468,2.192-5.925,5.051c-2.47-1.823-4.075-4.753-4.075-8.051C2,6.486,6.486,2,12,2s10,4.486,10,10c0,3.298-1.605,6.228-4.075,8.051Zm-5.925-15.051c-2.206,0-4,1.794-4,4s1.794,4,4,4,4-1.794,4-4-1.794-4-4-4Zm0,6c-1.103,0-2-.897-2-2s.897-2,2-2,2,.897,2,2-.897,2-2,2Z"/></svg>
+
+                </button>
+
+
+            </a>
+        </div>
+    </nav>
+    <main>
+
+        <section class="content">
+            <section class="graph">
+
+                <div class="js">
+                    <canvas class="chart" id="myChart"></canvas>
+                </div>
+                <div class="js">
+                    <canvas class="chart" id="myChart"></canvas>
+                </div>
+               
+            </section>
+            <section class="container spot">
+                
+
+                <div class="tab spot">
+                    
+
+                    <span class="text">Parking spot</span>
+                    
+                    {% for lot in lots %}
+                    <div class="garage">
+                        <span class="start">Lot ID :{{lot.id}}</span>
+                        {% for spot in lot.spots %}
+                              
+                        <div class="car">
+                            <a href="{{url_for('main.spot',spot_id=spot.id)}}">
+                                <div class="img">
+                                    {% if spot.is_reserved %}
+                                        <span class="reserved"></span>
+                                    {% elif  spot.is_booked %}
+                                        <span class="booked"></span>
+                                    {% else %}
+                                        <span class="free"></span>
+                                    {% endif %}
+
+                                    
+                                </div>
+                            </a>
+                            {% if  not spot.is_reserved %}
+                            <div class="form">
+                                <form class="form1" action="{{url_for('main.book',spot_id=spot.id)}}" method="post">
+                                    {% if not spot.is_booked %}
+                                        <button   class="bt">Book</button>
+                                    {% else %}
+                                        <button class="bt">Release</button>
+                                    {% endif %}
+                                </form>
+                                <form class="form2" method='post' action="{{url_for('main.delete_spot',spot_id=spot.id)}}">
+                                    <button class="bt">Delete</button>
+                                </form>
+                                </div>
+                            {% else %}
+                                
+                                <div class="info">
+                                    <div class="head">
+                                    Taken BY:
+                                    <span class="tail">{{((spot.reserved.first()).user.name)}}</span>
+                                </div>
+                                <div class="head">
+                                    Alloted On:
+                                    <span class="tail">{{(spot.reserved.first()).starting_timestamp.date()}}</span>
+                                </div>
+                                </div>
+                            {% endif %}
+                        
+                        </div>
+                        {% endfor %}
+                    {% endfor %}
+                        
+
+                    </div>
+                </div>
+            </section>
+
+        </section>
+    </main>
+
+
+
+</body>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    
+    const ctx = document.getElementById('myChart');
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Red', 'Blue', 'Yellow', 'Green', 'Purple', 'Orange'],
+            datasets: [{
+                label: '# of Votes',
+                data: [12, 19, 3, 5, 2, 3],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+
+
+
+
+</html>

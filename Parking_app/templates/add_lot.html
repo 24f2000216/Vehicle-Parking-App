@@ -1,25 +1,37 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <form action="/add_lot" method="post">
-        <lable>Enter lot location</lable>
-        <input type="text" plceholder="address" name="location">
-        <lable>Enter lot Address</lable>
-        <input type="text" plceholder="address" name="address">
-        <lable> Enter lot pincode</lable>
-        <input type="text" placeholder="pincode" name="pin_code">
-        <lable>Enter max_spot</lable>
-        <input type="number" placeholder="max_spot" name="max_spot">
-        <lable> Enter price_per_hour</lable>
-        <input type="number" placeholder="price" name="avg_price">
-        <input type="submit">
+{% extends "form.html" %}
+{% block doctitle %}
+Add Lot
+{% endblock %}
+{% block title %}
+Lot
+{% endblock %}
+{% block route %}
+add_lot
+{% endblock %}
+{% block form %}
+<div class="data">
+    <input type="text" name="location" required>
+    <label for="location">Enter Location</label>
+</div>
+<div class="data">
+    <input type="text" name="address" required>
+    <label for="address">Enter Address</label>
+</div>
+<div class="data">
+    <input type="text" name="pincode" required>
+    <label for="pincode">Enter Pincode</label>
+</div>
+<div class="data">
+    <input type="text" name="spot" required>
+    <label for="max_spot">Enter Spot Number</label>
+</div>
+<div class="data">
+    <input type="text" name="price" required>
+    <label for="price">Enter Price</label>
+</div>
+{% endblock %}
 
-    </form>
-    
-</body>
-</html>
+
+
+
+

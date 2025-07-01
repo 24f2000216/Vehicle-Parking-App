@@ -1,0 +1,74 @@
+{% extends "admin.html" %}
+{% block sheet %}
+<link rel="stylesheet" href="/static/info.css">
+{% endblock %}
+{% block tabletitle %}
+Spot Info
+{% endblock %}
+{% block table %}
+{% for rspot in rspots %}
+<table>
+    <thead>
+        <tr>
+            <th>Lot ID</th>
+            <th>Alloted To</th>
+            <th>Alloted On</th>
+            <th>Allotment Time</th>
+            <th>Released On</th>
+            <th>Released Time</th>
+            <th>Status</th>
+            <th>No Plate</th>
+            <th>Price</th>
+        
+        </tr>
+    </thead>
+    
+    <tbody>
+        <tr>
+            <td>{{lot.id}}</td>
+            <td>{{rspot.user.name}}</td>
+        
+            <td>{{rspot.starting_timestamp.date()}}</td>
+            <td>{{rspot.starting_timestamp.strftime('%H:%M')}}</td>
+            {% if rspot.ending_timestamp %}
+                {% if rspot.vechicle_company %}
+                <td>{{rspot.ending_timestamp.date()}}</td>
+                <td>{{rspot.ending_timestamp.strftime('%H:%M')}}</td>
+                
+                <td>{{rspot.vehicle_no_plate}}</td>
+                <td>{{rspot.total_price}}</td>
+                
+                {% else %}
+                <td>{{rspot.ending_timestamp.date()}}</td>
+                <td>{{rspot.ending_timestamp.strftime('%H:%M')}}</td>
+                
+                <td>Vacant</td>
+                <td>{{rspot.total_price}}</td>
+                {% endif %}
+                
+               
+            {% else %}
+                {% if rspot.vechicle_company %}
+                <td>Occupied</td>
+                <td>Occupied</td>
+            
+                <td>{{rspot.vehicle_no_plate}}</td>
+                <td>Not Calculated</td>
+                {% else %}
+                <td>Occupied</td>
+                <td>Occupied</td>
+                <td>Vacant</td>
+                <td>Vacant</td>
+                <td>Not Calculated</td>
+                {% endif %}
+                
+               
+            {% endif%}
+
+
+    
+    </tbody>
+</table>
+{% endfor %}
+
+{% endblock %}

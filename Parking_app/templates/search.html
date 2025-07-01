@@ -2,37 +2,61 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" href="/static/user.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Search</title>
 </head>
 <body>
+<main>
+    {% if not users and not lots and not spot %}
+       <span>No results found</span>
+    {% endif %}
+    
     {% if users %}
-        {% for user in users %}
-           <table>
+        
+        <section class="reserved">
+            <span>Users :</span>
+           
+            <table>
               <thead>
                   <tr>
                       <th>Name</th>
                       <th>Email</th>
-                      <th>Email</th>
                       <th>Contact</th>
-                      <th>Registered on</th>
+                      <th>Regestration Data</th>
+                      <th>Action</th>
                   </tr>
               </thead>
+              {% for user in users %}
               <tbody>
                 <tr>
-                    <th>{{user.name}}</th>
-                    <th>{{user.email}}</th>
-                    <th>{{user.contact}}</th>
-                    <th>{{user.created_at.strftime('%Y-%m-%d')}}</th>
+                    <td>{{user.name}}</td>
+                    <td>{{user.email}}</td>
+                    <td>{{user.contact}}</td>
+                    <td>{{user.created_at.strftime('%Y-%m-%d')}}</td>
+                    <td>
+                        <a href="{{url_for('main.profile',user_id=user.id)}}">
+                            <button class="bt">Profile</button>
+                        </a>
+                        <a href="{{url_for('main.user_info',user_id=user.id)}}">
+                            <button class="bt">Info</button>
+                        </a>
+
+                    </td>
                 </tr>
               </tbody>
+              {% endfor %}
            </table>
-            
-        {% endfor %}
-    {% endif %}
-    {% if lots %}
-        {% for lot in lots %}
-        <table>
+           
+        </section>
+        
+    
+    {% elif lots %}
+        
+        <section class="reserved">
+            <span>Lot :</span>
+
+            <table>
               <thead>
                   <tr>
                       <th>location</th>
@@ -40,23 +64,38 @@
                       <th>Addrerss</th>
                       <th>pin code</th>
                       <th>created at</th>
+                      <th>Action</th>
                   </tr>
               </thead>
+              {% for lot in lots %}
               <tbody>
                 <tr>
-                    <th>{{lot.location}}</th>
-                    <th>{{lot.max_spot}}</th>
-                    <th>{{lot.address}}</th>
-                    <th>{{lot.pin_code}}</th>
-                    <th>{{lot.created_at.strftime('%Y-%m-%d')}}</th>
+                    <td>{{lot.location}}</td>
+                    <td>{{lot.max_spot}}</td>
+                    <td>{{lot.address}}</td>
+                    <td>{{lot.pin_code}}</td>
+                    <td>{{lot.created_at.strftime('%Y-%m-%d')}}</td>
+                    <td>
+                        <a href="{{url_for('main.lot',lot_id=lot.id)}}">
+                            <button class="bt">View</button>
+                        </a>
+                        <a href="{{url_for('main.delete_lot',lot_id=lot.id)}}">
+                            <button class="bt">Delete</button>
+                        </a>
+                    </td>
                 </tr>
               </tbody>
+              {% endfor %}
            </table>
-             
-        {% endfor %}
-    {% endif %}
-    {% if spot %}
-        <table>
+        
+        </section>
+        
+    
+    {% elif spot %}
+    <section class="reserved">
+        <span>Spot :</span>
+        
+            <table>
               <thead>
                   <tr>
                       
@@ -65,26 +104,36 @@
                       <th>is_reserved</th>
                       <th>price _per Hour</th>
                       <th>lot_id</th>
+                      <th>Action</th>
                       
                    
                   </tr>
               </thead>
               <tbody>
                 <tr>
-                    <th>{{spot.id}}</th>
-                    <th>{{spot.created_at.strftime('%Y-%m-%d')}}</th>
-                    <th>{{spot.is_reserved}}</th>
-                    <th>{{spot.price_per_hour}}</th>
-                    <th>{{spot.lot_id}}</th>
+                    <td>{{spot.id}}</td>
+                    <td>{{spot.created_at.strftime('%Y-%m-%d')}}</td>
+                    <td>{{spot.is_reserved}}</td>
+                    <td>{{spot.price_per_hour}}</td>
+                    <td>{{spot.lot_id}}</td>
+                    <td>
+                        <a href="{{url_for('main.spot',spot_id=spot.id)}}">
+                            <button class="bt">View</button>
+                        </a>
+                        <a href="{{url_for('main.spot_info',spot_id=spot.id)}}">
+                            <button class="bt">Info</button>
+                        </a>
+                    </td>
                 </tr>
               </tbody>
            </table>
+        
+        </section>
 
     {% endif %}
-    {% if not users and not lots and not spot %}
-       <p>No results found</p>
-    {% endif %}
-    
-    
+    </main>
+    <a href="/admin">
+        <button class="bt back">Back</button>
+    </a>
 </body>
 </html>

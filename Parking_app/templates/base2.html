@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/base2.css">
+    {% block sheet %}{% endblock %}
+    <title>{% block doctitle %} {%endblock%}</title>
+</head>
+
+<body>
+    <div class="container">
+        <div class="up">
+            <div class="title">
+                {% block title %}{% endblock %}
+            </div>
+
+        </div>
+
+        <div class="down">
+            {% block data %}{% endblock %}
+            
+
+
+
+
+
+
+
+        </div>
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,17 @@
+a{
+    text-decoration: none;
+}
+.container .up .title{
+    font-size: 20px;
+}
+.box .text{
+    font-size: 18px;
+    font-family: var(--mid);
+    margin-right: 8px;
+}
+.box a{
+    font-size: 18px;
+    font-family: var(--mid);
+    color: black;
+
+}

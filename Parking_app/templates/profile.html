@@ -1,24 +1,74 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    {%with messages=get_flashed_messages() %}
-        {% if messages %}
-            {% for message in messages %}
-                {{message}}
-            {% endfor %}
-        {% endif %}
-    {% endwith %}
-    <form action="/profile?user_id={{user.id}}" method="post">
-        <input type="hidden" name="user_id" value="{{user.id}}">
-        <input type="password" name="current_password" placeholder="Curent Password">
-        <input type="password" name="new_password" placeholder="New Password">
-        <input type="submit">
-    </form>
-    
-</body>
-</html>
+{% extends "base2.html" %}
+{% block sheet %}
+<link rel="stylesheet" href="/static/profile.css">
+{% endblock %}
+{% block doctitle %}
+Profile
+{% endblock %}
+{% block title %}
+My Profile
+{% endblock %}
+{% block data %}
+
+<div class="data">
+    <div class="sub">
+        <sapn class="head">
+            User Name:
+        </sapn>
+        <span class="tail">
+            {{user.name}}
+        </span>
+    </div>
+</div>
+<div class="data">
+    <div class="sub">
+        <sapn class="head">
+            User Email:
+        </sapn>
+        <span class="tail">
+            {{user.email}}
+        </span>
+    </div>
+</div>
+<div class="data">
+    <div class="sub">
+        <sapn class="head">
+            User Address:
+        </sapn>
+        <span class="tail">
+            {{user.address}}
+        </span>
+    </div>
+</div>
+<div class="data">
+    <div class="sub">
+        <sapn class="head">
+            User Pincode
+        </sapn>
+        <span class="tail">
+            {{user.pincode}}
+        </span>
+    </div>
+</div>
+<div class="data">
+    <div class="sub">
+        <sapn class="head">
+            User Contact
+        </sapn>
+        <span class="tail">
+            {{user.contact}}
+        </span>
+    </div>
+</div>
+<div class="box">
+    <span class="text">
+        Forget Password?
+    </span>
+    <a href="{{url_for('main.password',user_id=user.id)}}">
+        Click Here
+    </a>
+
+                
+                
+</div>
+{% endblock %}

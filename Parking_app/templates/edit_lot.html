@@ -1,0 +1,34 @@
+{% extends "form.html" %}
+{% block doctitle %}
+Edit Lot
+{% endblock %}
+{% block title %}
+Lot
+{% endblock %}
+{% block route %}
+/add_spot
+{% endblock %}
+{% block form %}
+<div class="data">
+    <input type='text'  name="lot_id" value='{{lot.id}}' placeholder="{{lot.location}}" required>
+</div>
+<div class="data">
+    <input type="text" name="location" value='{{lot.location}}' placeholder="{{lot.location}}" required>
+</div>
+<div class="data">
+    <input type="text" name="address"  value='{{lot.address}}' placeholder="{{lot.address}}" required>
+    <label for="address">Enter Address</label>
+</div>
+<div class="data">
+    <input type="text" name="pincode" value="{{lot.pin_code}}"  placeholder="{{lot.pin_code}}" required>
+    <label for="pincode">Enter Pincode</label>
+</div>
+<div class="data">
+    <input type="text" name="spot" required>
+    <label for="spot">Enter Spot Number</label>
+</div>
+<div class="data">
+    <input type="text" name="price" required>
+    <label for="price">Enter Price</label>
+</div>
+{% endblock %}

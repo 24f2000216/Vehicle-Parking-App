@@ -1,18 +1,41 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <form action="/release_spot" method="post">
-        <input type="text"   name="user_id" value="{{user_id}}" placeholder="{{uer_id}}">
-        <input type="hidden" name='ending' value="{{ending_timestamp}}"> 
-        <input type="text"   name="reserved_spot_id" value="{{reserved_spot_id}}" placeholder="{{reserved_spot_id}}">
-        <input type="text" name="price" value="{{total_price}}">
-        <input type="submit">
-    </form>
+{% extends "form.html" %}
+{% block doctitle %}
+Release Spot
+{% endblock %}
+{% block title %}
+Release Spot
+{% endblock %}
+{% block route %}
+/release_spot
+{% endblock %}
+{% block form %}
+<div class="data">
+    <input type='text'  name="reserved_spot_id" value='{{reserved_spot_id}}' placeholder="{{reserved_spot_id}}" required>
+    <label for="reserved_spot_id">Reserved Spot ID:</label>
+</div>
+<div class="data">
+    <input type='hidden'  name="user_id" value='{{user_id}}'  required>
+
+</div>
+<div class="data">
+    <input type='text'  name="address" value='{{address}}' placeholder="{{address}}" required>
+    <label for="reserved_spot_id">Spot Address:</label>
+</div>
+<div class="data">
+    <input type="text" name="start" value='{{start}}' placeholder="{{start}}" required>
+    <label for="start">Alloted On</label>
+</div>
+<div class="data">
+    <input type="hidden" name="ending"  value='{{ending_timestamp}}' >
     
-</body>
-</html>
+</div>
+<div class="data">
+    <input type="text" name="end" value="{{end}}"  placeholder="{{end}}" required>
+    <label for="pincode">Releasing On</label>
+</div>
+<div class="data">
+    <input type="text" name="price" value="{{total_price}}"  placeholder="{{total_price}}" required>
+    <label for="pincode">Total Price:</label>
+</div>
+
+{% endblock %}

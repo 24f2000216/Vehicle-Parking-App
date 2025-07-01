@@ -1,83 +1,78 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User_info</title>
-    <style>
-        table{
-            border-style: dashed;
-        }
-        th,td{
-            width:100px;
-        }
-    </style>
-</head>
-<body>
-    <p>User Name: {{user.name}}</p>
-    
-            {% for spot in reserved_spot %}
-                
-                <p>for spot:{{spot.id}}</p>
-                     <table>
-                        <thead>
-                            <tr>
-                                <th>Spot ID</th>
-                                <th>price_per_hour</th>
-                                <th>starting_timestamp</th>
-                                <th>ending_timestamp</th>
-                                <th>Parked</th>
-                            
-                                <th>Vehicle Number Plate</th>
-                                <th>Total Price</th>
+{% extends "dashboard.html" %}
+{% block sheet %}
+<link rel="stylesheet" href="/static/info.css">
+{% endblock %}
+{% block rttitle %}
+My Spot
+{% endblock %}
+{% block main %}
+{% for spot in reserved_spot %}
+    {% if spot %}
+        <section class="reserved">
+            <span class="spot">My Spot:{{spot.id}}</span>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Spot ID</th>
+                        <th>Hour Price</th>
+                        <th>Allocated On</th>
 
-                            </tr>
-                        </thead>
-                        {% for data in spot.data %}
-                        <tbody>
-                        
-                            <th>{{spot.spot_id}}</th>
-                            <th>{{spot.price_per_hour}}</th>
-                            <th>{{data.starting_timestamp}}</th>
-            
-                            {% if data.ending_timestamp%}
-                                {% if data.vehicle_company %}
-                                    <th>{{data.ending_timestamp}}</th>
-                                    <th>{{data.vehicle_company}}</th>
-                                    <th>{{data.vehicle_no_plate}}</th>
-                                
-                                    <th>{{data.price_till_now}}</th>
-                                {% else %}
-                                    <th>{{data.ending_timestamp}}</th>
-                                    <th>No car is parked</th>
-                                    <th>No car is parked</th>
-                                    <th>{{data.price_till_now}}</th>
-                                {% endif %}
-                                
-                                
-                            {% else %}
-                                {% if data.vehicle_company  %}
-                                    <th>Currently in use</th>
-                                    <th>{{data.vehicle_company}}</th>
-                                    <th>{{data.vehicle_no_plate}}</th>
-                                    
-                                    <th>To be calculated</th>
-                                {% else %}
-                                    <th>Currently in use</th>
-                                    <th>No Parked</th>
-                                    <th>No Parked</th>
-                                    <th>To be calculated</th>
-                                {% endif %}
-                            {% endif %}
+                        <th>Released on</th>
+                        <th>Status</th>
+                        <th>Number Plate</th>
+                        <th>Total Price</th>
+                        <th>is released</th>
+                    </tr>
+                </thead>
+                {% for data in spot.data %}
+                <tbody>
+                    <td>{{spot.spot_id}}</td>
+                    <td>{{spot.price_per_hour}}</td>
+                    <td>{{data.starting_timestamp.strftime('%Y-%m-%d')}}</td>
+
+                    {% if data.ending_timestamp%}
+                        {% if data.vehicle_company %}
+                            <td>{{data.ending_timestamp.strftime('%Y-%m-%d')}}</td>
+                            <td>Vacant</td>
+                            <td>{{data.vehicle_no_plate}}</td>
+                            <td>{{data.price_till_now}}</td>
+                            <td>{{spot.is_released}}</td>
+                        {% else %}
+                            <td>{{data.ending_timestamp.strftime('%Y-%m-%d')}}</td>
+                            <td>Vacant</td>
+                            <td>None</td>
+                            <td>{{data.price_till_now}}</td>
+                            <td>{{spot.is_released}}</td>
+                        {% endif %}
+                    {% else %}
+                        {% if data.vehicle_company %}
+                            <td>Occupied</td>
+                            <td>Occupied</td>
+                          
+                            <td>{{data.vehicle_no_plate}}</td>
+                            <td>To be calculated</td>
+                            <td>{{spot.is_released}}</td>
+                        {% else %}
+                            <td>Occupied</td>
                             
-                            
-                        {% endfor %}
-                        </tbody>
-                     </table>
-                
-            {% endfor %}
-        </tbody>
-    </table>
-    
-</body>
-</html>
+                            <td>Vacant</td>
+                            <td>None</td>
+                            <td>Not calculated</td>
+                            <td>{{spot.is_released}}</td>
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+                </tbody>
+            </table>
+</section>
+    {% endif %}
+{% endfor %}
+
+   
+
+
+
+{% endblock %}
+
+
+

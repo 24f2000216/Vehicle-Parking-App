@@ -1,142 +1,83 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin</title>
-</head>
-<body>
-    {% with messages=get_flashed_messages() %}
-        {% if messages %}
-            {% for message in messages %}
-                {{message}}
-            {% endfor %}
-        {% endif %}
-    {% endwith %}
-    <h6>All Done!</h6>
-    <navbar>
-        <ui>
-            <a href="#home"><li>Home</li></a>
-            <a href="#user"><li>User</li></a>
-            <a href="#lot"><li>lot</li></a>
-            <a href="#spot"><li>Spot</li></a>
-        </ui>
-    </navbar>
-    
-    <form action="/admin" method="post">
-        <input name="search" type="search">
-        <input type="submit">
-    
-    </form>
-    <div>
-        <section id="home">
+{% extends "admin.html" %}
+{% block sheet %}
+<link rel="stylesheet" href="/static/admin1.css">
+{% endblock %}
+{% block data %}
+<div class="sub">
+    <div class="info">
+        Total Users : {{Total_users}}
+    </div>
+    <div class="info">
+        Total Reserved Spot : {{Total_reserved_spot}}
+    </div>
+</div>
+<div class="sub">
+    <div class="info">
+        Total lots : {{Total_lots}}
+    </div>
+    <div class="info">
+        Total Spots : {{Total_spots}}
+    </div>
+</div>
+{% endblock %}
+{% block graph %}
+<div class="js">
+    <canvas class="chart" id="chart1"></canvas>
+</div>
+<div class="js">
+    <canvas class="chart" id="mychart"></canvas>
+</div>
+{% endblock %}
+{% block tabletitle%}
+Users
+{% endblock %}
+{% block table %}
+<table>
+    <thead>
+        <tr>
+            <th>User Name</th>
+            <th>User Email</th>
+            <th>Register Date</th>
+            <th>Registration Time</th>
+            <th>User Contact</th>
+            
+        </tr>
+    </thead>
+    {% for user in users %}
+    <tbody>
+        <tr>
+            <td>{{user.name}}</td>
+            <td>{{user.email}}</td>
+            <td>{{user.created_at.date()}}</td>
+            <td>{{user.created_at.strftime('%H:%M')}}</td>
+            <td>{{user.contact}}</td>
+            
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
 
-        </section>
-    </div>
-    <div>
-        <section id="user">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>email</th>
-                        <th>created_at</th>
-                        <th>last_seen</th>
-                        <th>is_actice</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for user in users %}
-                    
-                    <tr>
-                        <td><a href='{{url_for("main.user_info",user_id=user.id) }}'>{{user.name}}</a></td>
-                        <td>{{user.email}}</td>
-                        <td>{{user.created_at}}</td>
-                        <td>{{user.last_seen}}</td>
-                        <td>{{user.is_actice}}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-           
-        </section>
-    </div>
-    <div>
-        <section id="lot">
-            <table>
-                <thead>
-                    <tr>
-                        <th>id</th>
-                        <th>max_spot</th>
-                        <th>created_at</th>
-                        <th>address</th>
-                        <th>pincode</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {%  for lot in lots %}
-                    <tr>
-                        <td><a href="{{ url_for('main.lot',lot_id=lot.id) }}" >{{lot.id}}</a></td>
-                        <td>{{lot.max_spot}}</td>
-                        <td>{{lot.created_at}}</td>
-                        <td>{{lot.address}}</td>
-                        <td>{{lot.pin_code}}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-            <button type="button"><a href='{{ url_for("main.add_lot") }}'>Add Lot</a></button>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ctx = document.getElementById('chart1');
 
-        </section>
-    </div>
-    <div>
-        <section id="spot">
-           
-            
-            <div>
-                 {%  for lot in lots %}
-                
-                <table>
-                
-                 
-                <thead>
-                    <h2>lot address:{{lot.address}}</h2>
-
-                    <tr>
-                        <th>id</th>
-                        <th>price_per_hour</th>
-                        <th>created_at</th>
-                        <th>is_reserved</th>
-                        <th>address</th>
-                        <th>pincode</th>
-                        <th>lot_id</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    
-                        {% for spot in lot.spots %}
-                        <tr>
-                            <td><a href="{{ url_for('main.spot',spot_id=spot.id) }}">{{spot.id}}</a></td>
-                            <td>{{spot.price_per_hour}}</td>
-                            <td>{{spot.created_at}}</td>
-                            <td>{{spot.is_reserved}}</td>
-                            <td>{{lot.address}}</td>
-                            <td>{{lot.pincode}}</td>
-                            <td>{{spot.lot_id}}</td>
-                        </tr>
-                        {% endfor %}
-                    
-                    {% endfor %}
-                </tbody>
-            </table>
-            </div>
-            
-            
-            
-        </section>
-    </div>
-    
-    </div>
-    
-</body>
-</html>
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Red', 'Blue', 'Yellow', 'Green', 'Purple', 'Orange'],
+      datasets: [{
+        label: '# of Votes',
+        data: [12, 19, 3, 5, 2, 3],
+        borderWidth: 1
+      }]
+    },
+    options: {
+      scales: {
+        y: {
+          beginAtZero: true
+        }
+      }
+    }
+  });
+  </script
+{% endblock %}

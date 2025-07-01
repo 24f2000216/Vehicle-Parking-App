@@ -1,0 +1,36 @@
+{% extends "form.html" %}
+{% block doctitle %}
+Park
+{% endblock %}
+{% block title %}
+My Spot
+{% endblock %}
+{% block route %}
+/park
+{% endblock %}
+{% block form %}
+<div class="data">
+    <input type="hidden" name="user_id" value="{{user_id}}">
+    
+</div>
+<div class="data">
+    <input type="hidden" name="reserved_spot_id" value="{{reserved_spot_id}}">
+</div>
+<div class="data">
+    <input type="text"   name="spot_id" value="{{spot.id}}" placeholder="{{spot.id}}">
+    <label for spot_id>Spot ID:{{spot.id}}</label>
+</div>
+<div class="data">
+    <input type="text"   name="spot_price" value="{{spot.price_per_hour}}">
+    <label for="spot_price">Spot Price:{{spot.price_per_hour}}</label>
+</div>
+<div class="data">
+    <input type="text" name="vehicle_company">
+    <label for="vehicle_company">Enter Vechicle Comapany</label>
+</div>
+<div class="data">
+    <input type="text" name="vehicle_no_plate">
+    <label for="vehicle_no_plate">Enter Vehicle No Plate</label>
+</div>
+
+{% endblock %}

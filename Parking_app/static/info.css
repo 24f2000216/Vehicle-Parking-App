@@ -1,0 +1,49 @@
+.reserved .spot{
+    width:180px;
+    
+}
+table{
+    width:95%;
+    padding: 10px;
+    margin: 15px;
+    margin:10px;
+    table-layout: fixed;
+    border-collapse: collapse;
+     
+ 
+    
+  
+}
+table thead th{
+margin-left: 5px;
+    font-size: 15px;
+    font-family: var(--mid);
+    background-color: black;
+    color: white;
+   
+}
+th,td{
+    background-color: white;
+    text-align: center;
+    font-family: var(--mid);
+    padding: 8px;
+    border-bottom: 1px solid black;
+}
+
+td:last-child{
+    display: flex;
+    align-items: center;
+   justify-content: center;
+   width: 100%;
+   
+}
+main .data{
+    display: none;
+}
+main .content .graph{
+    display: none;
+}
+main .content .container{
+    width:95%;
+}
+

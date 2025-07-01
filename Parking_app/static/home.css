@@ -1,0 +1,92 @@
+@import url('https://fonts.googleapis.com/css2?family=Alumni+Sans+SC:ital,wght@0,100..900;1,100..900&family=LXGW+Marker+Gothic&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap');
+
+:root{
+    
+    --mid:'Lato';
+    --large:'Roboto Condensed';
+
+    --white:#fff;
+    --grey:#E0E0E0;
+    --orange:#FF8C00;
+    --coral:#FF7F50;
+    --navy:#003366;
+    --yellow:#FFD700;
+    --skyblue:#87CEEB;
+    --mustered:#FFDE59;
+    --dark:#121212;
+    --da:#1e1e1e;
+    --li:#2d2d2d;
+    --box:box-shadow: 0 0 10px rgba(0,0,0,0.5)
+}
+*{
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+body{
+    background-image: url('/static/home.png');
+    background-size: cover;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    position: relative;
+    
+    
+}
+body .box{
+    background-color: transparent;
+    height:500px;
+    width:400px;
+    position:fixed;
+    top:100px;
+    left:40px;
+
+}
+body .box p{
+    font-size: xxx-large;
+    font-weight: 700;
+    font-family: var(--large);
+    color:var(da);
+    
+}
+
+body .box .bt{
+    height:30px;
+    width:90px;
+    border:none;
+    border-radius: 15px;
+    margin-top: 10px;
+    margin-right: 10px;
+    font-family: var(--large);
+    font-weight: 550;
+    font-size:medium;
+    transition: transform 0.4s ease;
+}
+
+body .box .bt:hover{
+    transform: scale(1.09);
+    background-color:var(--da);
+    color:var(--white);
+
+}
+
+
+@media (max-width:515px) {
+    body{
+        background-image: url('/small.png');
+        background-size: cover;
+        background-repeat: no-repeat;
+    }
+    body .box{
+        margin-top: 50px;
+        margin-left:140px; 
+    }
+    body .box p{
+    font-size: xx-large;
+    }
+    body .box .bt{
+    font-size: smaller;
+    height:20px;
+    width:70px;
+    }
+    
+}
