@@ -5,12 +5,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/alert.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     {% block sheet %}{% endblock %}
     
     <title>Document</title>
 </head>
 
 <body>
+    {% with messages= get_flashed_messages(with_categories=true) %}
+      {% if messages%}
+        {% for category,message in messages %}
+            <div class="{{category}} alert">{{message}}
+               
+            </div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
+
     <aside>
         <section class="top" id="top">
             <svg class="icon" viewBox="0 0 24 24">
@@ -56,11 +68,13 @@
         </section>
     </aside>
     <nav>
-        <form class="form" action='/admin' method="post">
+        <form class="form" action='/search' method="post">
             <input type="search" name="search" placeholder="Search...">
-            <button class="bt"><span class="material-symbols-outlined">
-                    search
-                </span></button>
+            <button class="bt">
+                <svg class="icon" viewBox="0 0 24 24" width="512" height="512">
+                    <path d="M23.707,22.293l-5.969-5.969a10.016,10.016,0,1,0-1.414,1.414l5.969,5.969a1,1,0,0,0,1.414-1.414ZM10,18a8,8,0,1,1,8-8A8.009,8.009,0,0,1,10,18Z"/></svg>
+
+            </button>
         </form>
         <div class="profile">
 
@@ -101,6 +115,23 @@
             </section>
         </section>
     </main>
+    <script>
+     function disappear(){
+        let tab=document.getElementsByClassName('alert');
+        
+        if(tab){
+    
+                tab[0].style.display='none';
+            
+        }
+        else{
+            console.log('tab not exist');
+        }
+        
+    }
+  
+</script>
+{% block script %}{% endblock %}
 
     
 

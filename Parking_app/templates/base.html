@@ -4,10 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/static/login.css">
+    <link rel="stylesheet" href="/static/alert.css">
     {%block style %}{% endblock %}
     <title>{% block title %} {% endblock %}</title>
 </head>
 <body>
+    {% with messages= get_flashed_messages(with_categories=true) %}
+      {% if messages%}
+        {% for category,message in messages %}
+            <div class="{{category}} alert">
+                <buton class="btn" onclick="disappear()">X</buton>{{message}}
+                
+            </div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
     <div class="box">
         <div class="left">
             {% block image %} {% endblock %}
@@ -30,6 +41,21 @@
         
         </div>
     </div>
+    <script>
+    function disappear(){
+        let tab=document.getElementsByClassName('alert');
+        
+        if(tab){
+    
+                tab[0].style.display='none';
+            
+        }
+        else{
+            console.log('tab not exist');
+        }
+        
+    }
+</script>
     
 </body>
 </html>

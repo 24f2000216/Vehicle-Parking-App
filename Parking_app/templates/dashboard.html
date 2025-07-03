@@ -6,12 +6,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/static/style.css">
     <link rel="stylesheet" href="/static/user.css">
+    <link rel="stylesheet" href="/static/alert.css">
     {% block sheet %}{% endblock %}
    
     <title>Dashboard</title>
 </head>
 
 <body>
+    {% with messages= get_flashed_messages(with_categories=true) %}
+      {% if messages%}
+        {% for category,message in messages %}
+            <div  class="{{category}} alert">{{message}} 
+                <buton class="btn" onclick="disappear()">X</buton>
+            </div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
     <aside>
     
             <section class="top" id="top">
@@ -83,5 +93,6 @@
     
 
 </body>
+{% block script %}{% endblock %}
 
 </html>

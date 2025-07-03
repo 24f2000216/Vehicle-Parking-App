@@ -8,6 +8,7 @@ db=SQLAlchemy()
 class User(db.Model):
     __tablename__='user'
     id=db.Column(db.Integer,primary_key=True,autoincrement=True)
+    user_name=db.Column(db.String,unique=True,nullable=False)
     name=db.Column(db.String,unique=False,nullable=False)
     email=db.Column(db.String,unique=True,nullable=False)
     password=db.Column(db.String,unique=False,nullable=False)
@@ -16,6 +17,7 @@ class User(db.Model):
     contact=db.Column(db.String,unique=True,nullable=False)
     created_at=db.Column(db.DateTime,default=lambda:datetime.now(),unique=False,nullable=False)
     is_active=db.Column(db.Boolean,default=True,unique=False,nullable=False)
+    is_blocked=db.Column(db.Boolean,default=False,unique=False,nullable=False)
     last_seen=db.Column(db.DateTime,default=lambda:datetime.now(),unique=False,nullable=False)
     role=db.Column(db.String,default='user',unique=False,nullable=False)
     spot=db.relationship('Reserved_spot',back_populates='user',cascade='all,delete-orphan',lazy='dynamic')

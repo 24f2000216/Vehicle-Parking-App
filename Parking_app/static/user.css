@@ -211,3 +211,31 @@ td:last-child{
 }
 
 
+
+@import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&display=swap');
+
+:root{
+    
+    --mid:'Lato';
+    --large:'Roboto Condensed';
+
+    --white:#fff;
+    --grey:#E0E0E0;
+    --orange:#FF8C00;
+    --coral:#FF7F50;
+    --navy:#003366;
+    --yellow:#FFD700;
+    --skyblue:#87CEEB;
+    --mustered:#FFDE59;
+    --dark:#121212;
+    --da:#1e1e1e;
+    --li:#2d2d2d;
+    --box:box-shadow: 0 0 10px rgba(0,0,0,0.5)
+
+
+
+
+
+}
+
+

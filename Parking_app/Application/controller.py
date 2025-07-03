@@ -33,21 +33,24 @@ class Login(Resource):
         data=get_data()
         #for none input
         if None in data.values():
-            return flash('Please Check Entered Details')
+            return flash('Please Check Entered Details','error')
         
-        user=User.query.filter_by(email=data['email'],name=data['name']).first()
+        user=User.query.filter_by(user_name=data['user_name']).first()
         if user:
             if check_password_hash(user.password,data['password']):
+                if  user.is_blocked:
+                    flash('Sorry But You Are Bloacked By The Admin','error')
+                    return redirect(url_for('auth.login'))
                 if user.role=='Admin':
                     #return to admin dashboard
                     return redirect(url_for('main.admin'))
                 #return to user dashboard
                 return redirect(url_for('main.user_dashboard',user_id=user.id))
             #wrong password
-            flash('Wrong password')
+            flash('Wrong password','error')
             return redirect(url_for('auth.login'))
         #user don't exist
-        flash("USer don't exist")
+        flash("User don't exist",'error')
         return redirect(url_for('auth.register'))
 
 
@@ -63,23 +66,32 @@ class Register(Resource):
         data=get_data()
         #for none input
         if None in data.values():
-            return flash('Please Check Entered Details')
+            return flash('Please Check Entered Details','error')
         
-        user=User.query.filter_by(email=data['email']).first()
+        user1=User.query.filter_by(user_name=data['user_name']).first()
         
         #check if user already exist
-        if user:
-            flash('User already exit')
+        user1=User.query.filter_by(email=data['email']).first()
+        if user1:
+            flash('Email is Already Registered With Another Account','error')
             if request.is_json:
-                return jsonify({"message":'User Already Exist'})
-            return redirect(url_for('auth.login'))
+                return jsonify({"message":'Sorry  User  Already Exist'})
+            return redirect(url_for('auth.register'))
+        user2=User.query.filter_by(user_name=data['user_name']).first()
+
+        if user2:
+            flash('Sorry This User Name Is Already Taken','error')
+            if request.is_json:
+                return jsonify({"message":'Sorry This User Name Is Already Taken'})
+            return redirect(url_for('auth.register'))
+        
         hash_password=generate_password_hash(data['password'],salt_length=16)
-        user=User(name=data['name'],email=data['email'],password=hash_password,contact=data['contact'],address=data['address'],pincode=data['pincode'])
+        user=User(user_name=data['user_name'],name=data['name'],email=data['email'],password=hash_password,contact=data['contact'],address=data['address'],pincode=data['pincode'])
         db.session.add(user)
         db.session.commit()
         if request.is_json:
             return jsonify({"message":'User is created'})
-        flash('user successfully created')
+        flash('user successfully created','success')
         return redirect(url_for('auth.login'))
 
 class Home(Resource):
@@ -97,19 +109,28 @@ class Admin(Resource):
         Total_reserved_spot=len(Reserved_spot.query.all())
         
         return Response(render_template('admin_dashboard.html',users=users,Total_users=Total_users,Total_lots=Total_lots,Total_spots=Total_spots,Total_reserved_spot=Total_reserved_spot),mimetype='text/html')
-    def post(self):
+    def  post(self):
         data=get_data()
-        key=data['search']
-        return redirect(url_for('main.search',key=key))
+       
+        user=User.query.filter_by(id=data['user_id']).first()
+        print(user)
+        print(user.is_blocked)
+        if user.is_blocked:
+            user.is_blocked=False
+            print(user.is_blocked)
+        else:
+            user.is_blocked=True
+            print(user.is_blocked)
+        db.session.commit()
+        return redirect(url_for('main.admin'))
+
+
 
 class Admin_Lot(Resource):
     def get(self):
         lots=Parking_lot.query.all()
         return Response(render_template('admin_lot.html',lots=lots),mimetype='text/html')
-    def post(self):
-        data=get_data()
-        key=data['search']
-        return redirect(url_for('main.search',key=key))
+    
 class Admin_Spot(Resource):
     def get(self):
         lots=Parking_lot.query.all()
@@ -123,19 +144,19 @@ class Book(Resource):
     def post(self):
         data=get_data()
         if None in data.values():
-            return flash('Please Check Entered Details')
+            return flash('Please Check Entered Details','error')
         
 
         spot=Parking_spot.query .filter_by(id=data['spot_id']).first()
         
         if spot.is_booked:
             spot.is_booked=False
-            flash('Spot is Released')
+            flash('Spot is Released','success')
             if request.is_json:
                 return jsonify({'message':'Spot is Released'})
         else:
             spot.is_booked=True
-            flash('Spot is Alloted')
+            flash('Spot is Alloted','success')
             if request.is_json:
                 return jsonify({'message':'Spot is Alloted'})
         db.session.commit()
@@ -165,12 +186,14 @@ class Book_Spot(Resource):
                 db.session.add(reserved_spot)
                 db.session.add(spot_data)
                 db.session.commit()
+                
                 if request.is_json:
-                    flash('Spot is Booked')
+                    
                     return jsonify({'message':'Spot is Booked'})
+                flash('Spot is Booked','success')
                 return redirect(url_for('main.user_dashboard',user_id=Data['user_id']))
 
-        flash('No available Spot in the given lot')
+        flash('All Spots Are Occupied','error')
         return redirect(url_for('main.user_dashboard',user_id=Data['user_id']))
             
 
@@ -189,6 +212,10 @@ class Search(Resource):
     
 
         return Response(render_template('search.html',users=users,lots=lots,spot=spot))
+    def post(self):
+        data=get_data()
+        key=data['search']
+        return redirect(url_for('main.search',key=key))
 class Download(Resource):
     def post(self):
         data={}
@@ -270,7 +297,7 @@ class Add_Lot(Resource):
         Data['spot']=int(Data['spot'])
         #check if usser input is none
         if None in Data.values():
-            flash('Pleasae Check Entered Details')
+            flash('Please Check Entered Details','error')
 
         new_lot=Parking_lot(location=Data['location'],address=Data['address'],pin_code=Data['pincode'],avg_price=Data['price'],max_spot=Data['spot'])
         db.session.add(new_lot)
@@ -295,7 +322,7 @@ class Delete_Lot(Resource):
             if spot.is_reserved:
                 if request.is_json:
                     return jsonify({'message':'The Lot is Currently in USe'})
-                flash('The Lot is Currently in Use')
+                flash('The Lot is Currently in Use','error')
                 return redirect(url_for('main.admin'))
         db.session.delete(lot)
         db.session.commit()
@@ -321,13 +348,14 @@ class Delete_Spot(Resource):
         if spot.is_reserved:
             if request.is_json:
                 return jsonify({'message':'Spot is Currently in Use'})
-            flash('Spot Currently in Use')
+            flash('Spot Currently in Use','error')
             return redirect(url_for('main.admin_spot'))
         lot=spot.lot
         lot.avg_price=((int(lot.avg_price)*int(lot.max_spot))-int(spot.price_per_hour))/(int(lot.max_spot)-1)
         lot.max_spot-=1
         db.session.delete(spot)
         db.session.commit()
+        flash('Spot is Deleted ','success')
         return redirect(url_for('main.admin_spot'))
     
 
@@ -383,7 +411,7 @@ class Park(Resource):
             db.session.commit()
             if request.is_json:
                 return jsonify({'message':'Parked Successfully'})
-            flash('Parked successfully')
+            flash('Parked successfully','success')
             return redirect(url_for('main.user_dashboard',user_id=Data['user_id']))
         else:
             reserved_spot.parked=False
@@ -403,7 +431,7 @@ class Park(Resource):
             db.session.commit()
             if request.is_json:
                 return jsonify({'message':'Parked Out Succesfully'})
-            flash('Parked Out Successfully')
+            flash('Parked Out Successfully','success')
             return redirect(url_for('main.user_dashboard',user_id=Data['user_id']))
 
 
@@ -456,7 +484,7 @@ class Release_Spot(Resource):
             print(Data['user_id'])
             if request.is_json:
                 return jsonify({'message':'Spot Released Successfully'})
-            flash('Spot Relesed Successfully')
+            flash('Spot Relesed Successfully','success')
             return redirect(url_for('main.user_dashboard',user_id=Data['user_id']))
         else:
             reserved_spot.is_released=True
@@ -471,7 +499,7 @@ class Release_Spot(Resource):
             db.session.commit()
             if request.is_json:
                 return jsonify({'message':'Spot Released Successfully'})
-            flash('Spot Relesed Successfully')
+            flash('Spot Relesed Successfully','success')
             return redirect(url_for('main.user_dashboard',user_id=Data['user_id']))
 
 
@@ -508,11 +536,11 @@ class Password(Resource):
             hash_password=generate_password_hash(Data['new_password'],salt_length=16)
             user.password=hash_password
             db.session.commit()
-            flash('password changed successfully')
+            flash('password changed successfully','success')
             if request.is_json:
                 return jsonify({'message':'Password Changed Successfully'})
             return redirect(url_for('main.user_dashboard',user_id=Data['user_id']))
-        flash('wrong password')
+        flash('wrong password','error')
         if request.is_json:
             return jsonify({'message':'Please Check Entered Detailes'})
         
@@ -530,11 +558,11 @@ class Chart(Resource):
     def get(self):
         #user vs no of their reserved_spot
         data1={}
-        data1['lables']=[]
+        data1['labels']=[]
         data1['values']=[]
         users=User.query.filter_by(role='user').all()
         for user in users:
-            data1['lables'].append(user.name)
+            data1['labels'].append(user.name)
             data1['values'].append(len(user.spot.all()))
         # active vs inactive users
         data4={}
@@ -549,38 +577,38 @@ class Chart(Resource):
 
         #no of spot per parking_lot
         data2={}
-        data2['lot']=[]
-        data2['spot']=[]
+        data2['labels']=[]
+        data2['values']=[]
         lots=Parking_lot.query.all()
         for lot in lots:
-            data2['lot'].append(lot.id)
-            data2['spot'].append(len(lot.spots.all()))
+            data2['labels'].append(lot.id)
+            data2['values'].append(len(lot.spots.all()))
         print(data2)
 
 
         # no of reserved_spot per perking_lot
         data3={}
-        data3['lot']=[]
-        data3['reserved_spot']=[]
+        data3['labels']=[]
+        data3['values']=[]
         lots=Parking_lot.query.all()
         for lot in lots:
-            data3['lot'].append(lot.id)
+            data3['labels'].append(lot.id)
             count=0
             for spot in lot.spots:
                 if spot.is_reserved:
                     count+=1
             
-            data3['reserved_spot'].append(count)
+            data3['values'].append(count)
         print(data3)
 
 
         #income coming from per lot
         data5={}
-        data5['lot']=[]
-        data5['income']=[]
+        data5['labels']=[]
+        data5['values']=[]
         lots=Parking_lot.query.all()
         for lot in lots:
-            data5['lot'].append(lot.id)
+            data5['labels'].append(lot.id)
             spots=lot.spots.all()
             count=0
             for spot in spots:
@@ -595,16 +623,16 @@ class Chart(Resource):
                             (((abs(start-datetime.now())).total_seconds())/3600)*rspot.price_per_hour,1
                         )
                         count+=price
-            data5['income'].append(count)
+            data5['values'].append(count)
 
         print(data5)
         data6={}
-        data6['lot']=[]
-        data6['avg_price']=[]
+        data6['labels']=[]
+        data6['values']=[]
         lots=Parking_lot.query.all()
         for lot in lots:
-            data6['lot'].append(lot.id)
-            data6['avg_price'].append(lot.avg_price)
+            data6['labels'].append(lot.id)
+            data6['values'].append(lot.avg_price)
         data={'chart1':data1,'chart2':data2,'chart3':data3,'chart4':data4,'chart5':data5,'chart6':data6}
         return jsonify(data)
 

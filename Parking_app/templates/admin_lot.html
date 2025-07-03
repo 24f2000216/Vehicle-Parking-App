@@ -22,10 +22,10 @@
 {% endblock %}
 {% block graph %}
 <div class="js">
-    <canvas class="chart" id="mychart"></canvas>
+    <canvas class="chart" id="chart1"></canvas>
 </div>
 <div class="js">
-    <canvas class="chart" id="mychart"></canvas>
+    <canvas class="chart" id="chart2"></canvas>
 </div>
 {% endblock %}
 {% block tabletitle %}
@@ -66,4 +66,83 @@ Parking Lot
 <a href="/add_lot">
     <button class="bt">Add Lot</button>
 </a>
+{% endblock %}
+{% block script %}
+
+<script>
+      function disappear(){
+        let tab=document.getElementsByClassName('alert');
+        
+        if(tab){
+    
+                tab[0].style.display='none';
+            
+        }
+        else{
+            console.log('tab not exist');
+        }
+        
+    }
+  const data=fetch('/chart')
+  .then(
+    response=>{
+      if (!response.ok){
+        throw new Error('not any error');
+      }
+      return response.json()
+    })
+
+  .then(
+    data=>{
+      const chart1label=data.chart2.labels;
+      const chart1value=data.chart2.values;
+      const chart2label=data.chart3.labels;
+      const chart2value=data.chart3.values;
+
+
+const ctx = document.getElementById('chart1');
+
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: chart1label,
+      datasets: [{
+        label: 'Spot per Lot',
+        data: chart1value,
+        borderWidth: 1
+      }]
+    },
+    options: {
+      scales: {
+        y: {
+          beginAtZero: true
+        }
+      }
+    }
+  });
+
+  
+  const cty = document.getElementById('chart2');
+
+  new Chart(cty, {
+    type: 'bar',
+    data: {
+      labels: chart2label,
+      datasets: [{
+        label: 'Reserved Spot per Lot',
+        data: chart2value,
+        borderWidth: 1
+      }]
+    },
+    options: {
+      scales: {
+        y: {
+          beginAtZero: true
+        }
+      }
+    }
+  });
+        }
+  );
+  </script>
 {% endblock %}

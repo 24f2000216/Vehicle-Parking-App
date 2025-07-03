@@ -4,16 +4,44 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/static/home.css">
+    <link rel="stylesheet" href="/static/alert.css">
     <title>Home</title>
 </head>
 <body>
+    
     <div class="box">
+        {% with messages= get_flashed_messages(with_categories=true) %}
+      {% if messages%}
+        {% for category,message in messages %}
+            <div class="{{category}} alert">
+                {{message}}
+                <buton class="btn" onclick="disappear()">X</buton>
+                
+            </div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
         <p>Your Car</p><br>
         <p class="cen">Our</p><br>
         <p>Responsibility</p><br>
         <a href="/login"><button class="bt">Login</button></a>
         <a href="/register"><button class="bt">Register</button></a>
     </div>
+    <script>
+    function disappear(){
+        let tab=document.getElementsByClassName('alert');
+        
+        if(tab){
+    
+                tab[0].style.display='none';
+            
+        }
+        else{
+            console.log('tab not exist');
+        }
+        
+    }
+</script>
     
     
     

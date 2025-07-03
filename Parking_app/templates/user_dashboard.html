@@ -81,3 +81,20 @@
             </table>
         </section>
 {% endblock %}
+{% block script  %}
+<script>
+    function disappear(){
+        let tab=document.getElementsByClassName('alert');
+        
+        if(tab){
+    
+                tab[0].style.display='none';
+            
+        }
+        else{
+            console.log('tab not exist');
+        }
+        
+    }
+</script>
+    {% endblock %}

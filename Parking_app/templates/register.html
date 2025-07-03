@@ -13,6 +13,10 @@ Register
 {% block form %}
 <form class="data" action='/register' method="post">
     <div class="container">
+        <input type="text" name="user_name" required>
+        <label for="user_name">Enter User Name</label>
+    </div>
+    <div class="container">
         <input type="text" name="name" required>
         <label for="name">Enter Name</label>
     </div>

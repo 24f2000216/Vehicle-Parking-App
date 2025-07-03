@@ -4,10 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/static/form.css">
+    <link rel="stylesheet" href="/static/alert.css">
     {% block sheet %}{% endblock %}
     <title>{% block doctitle %} {%endblock%}</title>
 </head>
 <body>
+    {% with messages= get_flashed_messages(with_categories=true) %}
+      {% if messages%}
+        {% for category,message in messages %}
+            <div class="{{category}} alert">{{message}}
+                
+                <buton class="btn" onclick="disappear()">X</buton>
+            </div>
+                
+            
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
     <div class="container">
         <div class="up">
             <div class="title">
@@ -27,6 +40,21 @@
 
         </div>
     </div>
+    <script>
+    function disappear(){
+        let tab=document.getElementsByClassName('alert');
+        
+        if(tab){
+    
+                tab[0].style.display='none';
+            
+        }
+        else{
+            console.log('tab not exist');
+        }
+        
+    }
+</script>
     
 </body>
 </html>

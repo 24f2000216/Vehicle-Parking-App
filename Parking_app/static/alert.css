@@ -1,0 +1,76 @@
+@import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&display=swap');
+
+:root{
+    
+    --mid:'Lato';
+    --large:'Roboto Condensed';
+
+    --white:#fff;
+    --grey:#E0E0E0;
+    --orange:#FF8C00;
+    --coral:#FF7F50;
+    --navy:#003366;
+    --yellow:#FFD700;
+    --skyblue:#87CEEB;
+    --mustered:#FFDE59;
+    --dark:#121212;
+    --da:#1e1e1e;
+    --li:#2d2d2d;
+    --box:box-shadow: 0 0 10px rgba(0,0,0,0.5)
+
+
+
+
+
+}
+.alert{
+  box-sizing: border-box;
+  padding-bottom: 5px;
+   z-index: 100;
+   margin-left: 60px;
+    width: 90vw;
+       height: 40px;
+    padding-bottom: 10px;
+    padding-top: 5px;
+    
+    border-radius: 5px;
+   
+    text-align: center;
+    vertical-align: middle;
+    font-size: 24px;
+    font-weight: 400;
+   font-family:monospace;
+    
+     position:absolute;
+     top: 0;
+     left: 0;
+         box-shadow: 1px 1px 10px 0.009px lightgrey;
+   
+    
+}
+.success{
+    color: #176629;
+    background-color: #fff;
+    border: 1px solid #c3e6cb;
+    
+    
+    
+
+}
+.error{
+  color: #721c24;
+  background-color: #f8d7da;
+  border: 1px solid #f5c6cb;
+    
+}
+.btn{
+    position: absolute;
+    right: 5px;
+    
+    cursor: pointer;
+    top: 3px;
+    width: 30px;
+    border-radius: 5px;
+    background-color: lightgrey;
+    font-family: cursive;
+}

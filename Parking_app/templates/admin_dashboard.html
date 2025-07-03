@@ -1,6 +1,7 @@
 {% extends "admin.html" %}
 {% block sheet %}
 <link rel="stylesheet" href="/static/admin1.css">
+
 {% endblock %}
 {% block data %}
 <div class="sub">
@@ -25,7 +26,7 @@
     <canvas class="chart" id="chart1"></canvas>
 </div>
 <div class="js">
-    <canvas class="chart" id="mychart"></canvas>
+    <canvas class="chart" id="chart2"></canvas>
 </div>
 {% endblock %}
 {% block tabletitle%}
@@ -40,6 +41,7 @@ Users
             <th>Register Date</th>
             <th>Registration Time</th>
             <th>User Contact</th>
+            <th>Action</th>
             
         </tr>
     </thead>
@@ -51,23 +53,63 @@ Users
             <td>{{user.created_at.date()}}</td>
             <td>{{user.created_at.strftime('%H:%M')}}</td>
             <td>{{user.contact}}</td>
+            <td>
+              <form class="form" action="{{url_for('main.admin',user_id=user.id)}}" method="post">
+              {% if user.is_blocked %}
+                 <button class="bt">Unblock</button>
+              {% else %}
+                  <button class="bt">Block</button>
+              {% endif %}
+              </form>
+            </td>
             
         </tr>
         {% endfor %}
     </tbody>
 </table>
+{% endblock %}
+{% block script %}
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
+      function disappear(){
+        let tab=document.getElementsByClassName('alert');
+        
+        if(tab){
+    
+                tab[0].style.display='none';
+            
+        }
+        else{
+            console.log('tab not exist');
+        }
+        
+    }
+  const data=fetch('/chart')
+  .then(
+    response=>{
+      if (!response.ok){
+        throw new Error('not any error');
+      }
+      return response.json()
+    })
+
+  .then(
+    data=>{
+      const chart1label=data.chart1.labels;
+      const chart1value=data.chart1.values;
+      const chart2label=data.chart4.labels;
+      const chart2value=data.chart4.values;
+
+
 const ctx = document.getElementById('chart1');
 
   new Chart(ctx, {
     type: 'bar',
     data: {
-      labels: ['Red', 'Blue', 'Yellow', 'Green', 'Purple', 'Orange'],
+      labels: chart1label,
       datasets: [{
-        label: '# of Votes',
-        data: [12, 19, 3, 5, 2, 3],
+        label: 'User Vs No of spot',
+        data: chart1value,
         borderWidth: 1
       }]
     },
@@ -79,5 +121,29 @@ const ctx = document.getElementById('chart1');
       }
     }
   });
-  </script
+
+  
+  const cty = document.getElementById('chart2');
+
+  new Chart(cty, {
+    type: 'bar',
+    data: {
+      labels: chart2label,
+      datasets: [{
+        label: 'Active Vs Inactive Users',
+        data: chart2value,
+        borderWidth: 1
+      }]
+    },
+    options: {
+      scales: {
+        y: {
+          beginAtZero: true
+        }
+      }
+    }
+  });
+        }
+  );
+  </script>
 {% endblock %}
