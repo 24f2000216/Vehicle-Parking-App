@@ -2,24 +2,7 @@
 {% block sheet %}
 <link rel="stylesheet" href="/static/admin1.css">
 {% endblock %}
-{% block data %}
-<div class="sub">
-    <div class="info">
-        Total Users:90
-    </div>
-    <div class="info">
-        Total Users:90
-    </div>
-</div>
-<div class="sub">
-    <div class="info">
-        Total Users:90
-    </div>
-    <div class="info">
-        Total Users:90
-    </div>
-</div>
-{% endblock %}
+
 {% block graph %}
 <div class="js">
     <canvas class="chart" id="chart1"></canvas>
@@ -32,6 +15,9 @@
 Parking Lot
 {% endblock %}
 {% block table %}
+{% if not lots %}
+<p>No Lot Found</p>
+{% else %}
 <table>
     <thead>
         <tr>
@@ -63,6 +49,7 @@ Parking Lot
     {% endfor %}
     </tbody>
 </table>
+{% endif %}
 <a href="/add_lot">
     <button class="bt">Add Lot</button>
 </a>
@@ -103,7 +90,7 @@ Parking Lot
 const ctx = document.getElementById('chart1');
 
   new Chart(ctx, {
-    type: 'bar',
+    type: 'doughnut',
     data: {
       labels: chart1label,
       datasets: [{
@@ -125,7 +112,7 @@ const ctx = document.getElementById('chart1');
   const cty = document.getElementById('chart2');
 
   new Chart(cty, {
-    type: 'bar',
+    type: 'polarArea',
     data: {
       labels: chart2label,
       datasets: [{

@@ -6,29 +6,29 @@ Edit Lot
 Lot
 {% endblock %}
 {% block route %}
-/add_spot
+/edit_lot
 {% endblock %}
 {% block form %}
 <div class="data">
-    <input type='text'  name="lot_id" value='{{lot.id}}' placeholder="{{lot.location}}" required>
+    <input type='text'  name="Lot ID" value='{{lot.id}}' placeholder="{{lot.location}}" readonly>
 </div>
 <div class="data">
-    <input type="text" name="location" value='{{lot.location}}' placeholder="{{lot.location}}" required>
+    <input type="text" name="Lot Location" value='{{lot.location}}' placeholder="{{lot.location}}" readonly>
 </div>
 <div class="data">
-    <input type="text" name="address"  value='{{lot.address}}' placeholder="{{lot.address}}" required>
-    <label for="address">Enter Address</label>
+    <input type="text" name="Address"  value='{{lot.address}}' placeholder="{{lot.address}}" readonly>
+    <label for="Address">Enter Address</label>
 </div>
 <div class="data">
-    <input type="text" name="pincode" value="{{lot.pin_code}}"  placeholder="{{lot.pin_code}}" required>
-    <label for="pincode">Enter Pincode</label>
+    <input type="text" name="Pincode" value="{{lot.pin_code}}"  placeholder="{{lot.pin_code}}" readonly>
+    <label for="Pincode">Enter Pincode</label>
 </div>
 <div class="data">
-    <input type="text" name="spot" required>
-    <label for="spot">Enter Spot Number</label>
+    <input type="text" name="Spot" required>
+    <label for="Spot">Enter Spot Number</label>
 </div>
 <div class="data">
-    <input type="text" name="price" required>
-    <label for="price">Enter Price</label>
+    <input type="text" name="Price" required>
+    <label for="Price">Enter Price</label>
 </div>
 {% endblock %}

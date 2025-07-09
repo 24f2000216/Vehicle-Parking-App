@@ -4,11 +4,18 @@
 {% block main %}
 <section class="reserved">
     <span>My Spot</span>
+    {% if not user_spot %}
+    <p>Please Reserve Spot</p>
+       {% else %}
+   
+        
+
 <table>
                 <thead>
                     <tr>
                         <th>Reserved ID</th>
                         <th>Spot Location</th>
+                        <th>Spot Address</th>
                         <th>Alloted Date</th>
                         <th>Price Of Hour</th>
                         <th>Parked Status</th>
@@ -16,12 +23,13 @@
                     </tr>
                 </thead>
                 {% for rspot in user_spot %}
-                    {% if not rspot.is_released %}
+                   
                 <tbody>
                     
                     <tr>
                         <td>{{rspot.id}}</td>
                         <td>{{((rspot.spot).lot).location}}</td>
+                        <td>{{((rspot.spot).lot).address}}</td>
                         <td>{{rspot.starting_timestamp.date()}}</td>
                         <td>{{rspot.price_per_hour}}</td>
                         {% if rspot.parked %}
@@ -44,15 +52,21 @@
                             
                         </td>
                     </tr>
-                    {% endif %}
+                    
                 {% endfor %}
                 </tbody>
             </table>
+     
+        {% endif %}
         </section>
 {% endblock %}
 {% block down %}
 <section class="all">
 <span>Available</span>
+{% if not lots %}
+<p>Currently No Lot is Available,<br>
+    Sorry For The inconveniance</p>
+{% else %}
 <table>
                 <thead>
                     <tr>
@@ -79,6 +93,7 @@
                 {% endfor%}
                 </tbody>
             </table>
+{% endif %}
         </section>
 {% endblock %}
 {% block script  %}

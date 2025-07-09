@@ -1,7 +1,10 @@
-from flask import request,render_template,redirect,url_for,flash,Blueprint,Response,jsonify,send_file
+from flask import request,render_template,redirect,url_for,flash,Blueprint,Response,jsonify,send_file,current_app
 from werkzeug.security import generate_password_hash,check_password_hash
-from Application.model import db,User,Parking_lot,Parking_spot,Reserved_spot,Spot_data
-from flask_restful import Api,abort,Resource,reqparse,fields,marshal_with
+from Application.model import db,User,Role,Parking_lot,Parking_spot,Reserved_spot,Spot_data
+from flask_security import login_required,current_user,auth_required
+from flask_security.utils import login_user,logout_user
+from flask_restful import Api,Resource
+import random
 import pandas as pd
 from datetime import datetime,timezone
 from io import BytesIO
@@ -11,6 +14,7 @@ main=Blueprint('main',__name__)
 
 auth_api=Api(auth)
 main_api=Api(main)
+
 
 
 def get_data():
@@ -23,35 +27,56 @@ def get_data():
         
     return data
 
+def check(data:dict,fields:list ):
+    for key in data :
+        if key not in fields:
+            return f"Please Enter {key}"
+        else:
+            if key =='email':
+                if data[key][-10:]!='@gmail.com':
+                    return f"Invalid Email"
+            if not data[key].strip() :
+                return f"The Enter {key}  is Invalid"
+
+
 
 #first set_up Authentication routes
-
-class Login(Resource):
-    def get(self):
-        return Response(render_template('login.html'),mimetype='text/html')
-    def post(self):
+@auth.route('/login',methods=['POST','GET'])
+def login():
+    if request.method=='POST':
         data=get_data()
-        #for none input
-        if None in data.values():
-            return flash('Please Check Entered Details','error')
-        
-        user=User.query.filter_by(user_name=data['user_name']).first()
+        fields=['User Name','Password']
+        message=check(data,fields)
+        if message:
+            flash(f"{message}",'error')
+            return redirect(url_for('auth.login'))
+        user=User.query.filter_by(user_name=data['User Name']).first()
         if user:
-            if check_password_hash(user.password,data['password']):
-                if  user.is_blocked:
-                    flash('Sorry But You Are Bloacked By The Admin','error')
+            
+            if check_password_hash(user.password,data['Password']):
+                if  not user.active:
+                    flash('Sorry But You Are Blocked By The Admin','error')
+                    
                     return redirect(url_for('auth.login'))
-                if user.role=='Admin':
+                elif user.roles==['admin']:
+                    login_user(user)
                     #return to admin dashboard
                     return redirect(url_for('main.admin'))
                 #return to user dashboard
-                return redirect(url_for('main.user_dashboard',user_id=user.id))
+                else:
+                    user.is_online=True
+                    db.session.commit()
+                 
+                    login_user(user)
+                
+                    return redirect(url_for('main.user_dashboard',user_id=user.id))
             #wrong password
             flash('Wrong password','error')
             return redirect(url_for('auth.login'))
         #user don't exist
         flash("User don't exist",'error')
         return redirect(url_for('auth.register'))
+    return render_template('login.html')
 
 
 
@@ -64,90 +89,119 @@ class Register(Resource):
         return Response(render_template('register.html'),mimetype='text/html')
     def post(self):
         data=get_data()
-        #for none input
-        if None in data.values():
-            return flash('Please Check Entered Details','error')
-        
-        user1=User.query.filter_by(user_name=data['user_name']).first()
-        
-        #check if user already exist
-        user1=User.query.filter_by(email=data['email']).first()
-        if user1:
-            flash('Email is Already Registered With Another Account','error')
-            if request.is_json:
-                return jsonify({"message":'Sorry  User  Already Exist'})
+        fields=['User Name','Name','Email','Password','Address','Pincode','Contact']
+        message=check(data,fields)
+        if message:
+            flash(f"{message}",'error')
             return redirect(url_for('auth.register'))
-        user2=User.query.filter_by(user_name=data['user_name']).first()
+        user_datastore=current_app.user_datastore
+    
+
+        #check if user already exist
+        user1=user_datastore.find_user(user_name=data['Email'])
+        if user1:
+            flash('Already Have Account','error')
+            if request.is_json:
+                return jsonify({"message":'User  Already Exist'})
+            return redirect(url_for('auth.login'))
+        #check if is User Name is Already Taken or not
+        user2=user_datastore.find_user(user_name=data['User Name'])
+     
 
         if user2:
-            flash('Sorry This User Name Is Already Taken','error')
+            name=''
+            for i in range(1,4):
+                name=data['user_name']+str(random.randint(1,999))
+                if not user_datastore.find_user(user_name=name):
+                   flash(f"User Name:{data['User Name']} is Already Taken Try,{name}",'error')
+                   return redirect(url_for('auth.register'))
+            
             if request.is_json:
-                return jsonify({"message":'Sorry This User Name Is Already Taken'})
-            return redirect(url_for('auth.register'))
+                return jsonify({"message":'This User Name Is Already Taken'})
+            
         
-        hash_password=generate_password_hash(data['password'],salt_length=16)
-        user=User(user_name=data['user_name'],name=data['name'],email=data['email'],password=hash_password,contact=data['contact'],address=data['address'],pincode=data['pincode'])
-        db.session.add(user)
+        hash_password=generate_password_hash(data['Password'],salt_length=16)
+        user=user_datastore.create_user(user_name=data['User Name'],name=data['Name'],email=data['Email'],password=hash_password,contact=data['Contact'],address=data['Address'],pincode=data['Pincode'])
+        user_role=user_datastore.find_role('user')
+        user_datastore.add_role_to_user(user,user_role)
+   
         db.session.commit()
         if request.is_json:
             return jsonify({"message":'User is created'})
         flash('user successfully created','success')
         return redirect(url_for('auth.login'))
 
-class Home(Resource):
-    def get(self):
-        return Response(render_template('home.html'),mimetype='text/html')   
+@main.route('/')
+def home():
+    return render_template('home.html')   
 
 
 
-class Admin(Resource):
-    def get(self):
-        users=User.query.filter_by(role='user').all()
-        Total_users=len(users)
-        Total_lots=len(Parking_lot.query.all())
-        Total_spots=len(Parking_spot.query.all())
-        Total_reserved_spot=len(Reserved_spot.query.all())
-        
-        return Response(render_template('admin_dashboard.html',users=users,Total_users=Total_users,Total_lots=Total_lots,Total_spots=Total_spots,Total_reserved_spot=Total_reserved_spot),mimetype='text/html')
-    def  post(self):
+@auth_required('session')
+@main.route('/admin',methods=['POST','GET'])
+def admin():
+    if  not current_user.has_role('admin'):
+        flash('Access Denied','error')
+        return  redirect(url_for('auth.login'))
+    user_datastore=current_app.user_datastore
+    if request.method=='POST':
         data=get_data()
-       
-        user=User.query.filter_by(id=data['user_id']).first()
-        print(user)
-        print(user.is_blocked)
-        if user.is_blocked:
-            user.is_blocked=False
-            print(user.is_blocked)
+        #for bloacking and un blocking users
+        user=user_datastore.find_user(id=data['user_id'])
+        if user.active:
+            user.active=False
         else:
-            user.is_blocked=True
-            print(user.is_blocked)
+            user.active=True   
         db.session.commit()
         return redirect(url_for('main.admin'))
+ 
+    user_role=user_datastore.find_role('user')
+    users=user_role.users
+    Total_users=len(user_role.users)
+    Total_lots=len(Parking_lot.query.all())
+    Total_spots=len(Parking_spot.query.all())
+    Total_reserved_spot=len(Reserved_spot.query.all())
+        
+    return render_template('admin_dashboard.html',users=users,Total_users=Total_users,Total_lots=Total_lots,Total_spots=Total_spots,Total_reserved_spot=Total_reserved_spot)
 
 
-
-class Admin_Lot(Resource):
-    def get(self):
-        lots=Parking_lot.query.all()
-        return Response(render_template('admin_lot.html',lots=lots),mimetype='text/html')
+@auth_required('session')
+@main.route('/admin_lot')
+def admin_lot():
+    if  not current_user.has_role('admin'):
+        flash('Access Denied','error')
+        return  redirect(url_for('auth.login'))
+    user_datastore=current_app.user_datastore
+    user_role=user_datastore.find_role('user')
+    users=user_role.users
+    Total_users=len(user_role.users)
+    Total_lots=len(Parking_lot.query.all())
+    Total_spots=len(Parking_spot.query.all())
+    Total_reserved_spot=len(Reserved_spot.query.all())
+    lots=Parking_lot.query.all()
+    return render_template('admin_lot.html',lots=lots,users=users,Total_users=Total_users,Total_lots=Total_lots,Total_spots=Total_spots,Total_reserved_spot=Total_reserved_spot)
     
-class Admin_Spot(Resource):
-    def get(self):
-        lots=Parking_lot.query.all()
-        return Response(render_template('admin_spot.html',lots=lots),mimetype='text/html')
-    def post(self):
-        data=get_data()
-        key=data['search']
-        return redirect(url_for('main.search',key=key))
+@auth_required('session')
+@main.route('/admin_spot')
+def admin_spot():
+    if  not current_user.has_role('admin'):
+        flash('Access Denied','error')
+        return  redirect(url_for('auth.login'))
+    lots=Parking_lot.query.all()
+    return render_template('admin_spot.html',lots=lots)
+    
 
 class Book(Resource):
+    @auth_required('session')
     def post(self):
-        data=get_data()
-        if None in data.values():
-            return flash('Please Check Entered Details','error')
+        #firstly check the current user
+        if  not current_user.has_role('admin'):
+            flash('Access Denied','error')
+            return  redirect(url_for('auth.login'))
         
 
-        spot=Parking_spot.query .filter_by(id=data['spot_id']).first()
+        data=get_data()
+        spot=Parking_spot.query.filter_by(id=data['spot_id']).first()
         
         if spot.is_booked:
             spot.is_booked=False
@@ -164,18 +218,23 @@ class Book(Resource):
 
 
 class Book_Spot(Resource):
+    @auth_required('session')
     def post(self):
-       
         Data=get_data()
+       #check if the user is not change url parameters
+        if str(current_user.id) != Data['user_id']:
+            flash('Permission Denied','error')
+            return redirect(url_for('auth.login'))
+        
         Data['user_id']=int(Data['user_id'])
         Data['lot_id']=int(Data['lot_id'])
         lot=Parking_lot.query.filter_by(id=Data['lot_id']).first()
         spots=lot.spots.all()
         
+        #loop thorought available spot to get a free spot
         for avspot in spots:
-            
+            #if the available spot is not reserved or booked
             if not avspot.is_reserved and not avspot.is_booked:
-                
                 spot=avspot
                 
                 reserved_spot=Reserved_spot(price_per_hour=spot.price_per_hour,spot_id=spot.id,user_id=Data['user_id'])
@@ -188,8 +247,8 @@ class Book_Spot(Resource):
                 db.session.commit()
                 
                 if request.is_json:
-                    
                     return jsonify({'message':'Spot is Booked'})
+                
                 flash('Spot is Booked','success')
                 return redirect(url_for('main.user_dashboard',user_id=Data['user_id']))
 
@@ -202,7 +261,11 @@ class Book_Spot(Resource):
 
 
 class Search(Resource):
+    @auth_required('session')
     def get(self):
+        if not current_user.has_role('admin'):
+            flash('Permission Denied','error')
+
         data=get_data()
         
         users=User.query.filter_by(name=data['key']).all()
@@ -212,64 +275,89 @@ class Search(Resource):
     
 
         return Response(render_template('search.html',users=users,lots=lots,spot=spot))
+    @auth_required('session')
     def post(self):
+        if not current_user.has_role('admin'):
+            flash('Permission Denied','error')
+            return redirect(url_for('auth.login'))
+        
         data=get_data()
         key=data['search']
         return redirect(url_for('main.search',key=key))
-class Download(Resource):
-    def post(self):
-        data={}
-        data['name']=[]
-        data['email']=[]
-        data['Contact details']=[]
-        data['registration date']=[]
-        data['registration time']=[]
-        users=User.query.filter_by(role='user').all()
+    
+class Download_User(Resource):
+    @auth_required('session')
+    def get(self):
+        data=[]
+        users=User.query.filter(User.roles.any(Role.name=='user')).all()
         for user in users:
             details=user.give_data()
-            data['name'].append(details['Name'])
-            data['email'].append(details['Email'])
-            data['Contact details'].append(details['Contact Details'])
-            data['registration date'].append(details['Registered Data'])
-            data['registration time'].append(details['Registered Time'])
-        print(data)
-        csv=pd.DataFrame(data)
-        Data=csv.to_csv(index=False).encode('utf-8-sig')
-        result=BytesIO()
-        result.write(Data)
+            data.append(details)
         
-        result.seek(0)
-        return send_file(result,as_attachment=True,download_name='result.csv',mimetype='text/csv')
+        print(data)
 
+class Download_Lot(Resource):
+    @auth_required('session')
+    def get(self):
+        data=[]
+        lots=Parking_lot.query.all()
+        for lot in lots:
+            details=lot.give_data()
+            data.append(details)
+        
+        print(data)
+class Download_Spot(Resource):
+    @auth_required('session')
+    def get(self):
+        data=[]
+        reserved_spots=Reserved_spot.query.all()
+        for reserved_spot in reserved_spots:
+            details=reserved_spot.give_data()
+            data.append(details)
+        print(data)
         
 
 # lot classes  
 
-
-class Lot(Resource):
-    def get(self):
-        parse=reqparse.RequestParser()
-        parse.add_argument('lot_id',type=int,location='args')
-        arg=parse.parse_args()
-        lot=Parking_lot.query.filter_by(id=arg['lot_id']).first()
-        return Response(render_template('lot.html',lot=lot),mimetype='text/html')
+@auth_required('session')
+@main.route('/lot')
+def lot():
+    data=get_data()
+    lot=Parking_lot.query.filter_by(id=data['lot_id']).first()
+    return render_template('lot.html',lot=lot)
 
 
 class Edit_Lot(Resource):
+    @auth_required('session')
     def get(self):
+        if not current_user.has_role('admin'):
+            flash('Permission Denied','error')
+            return redirect(url_for('auth.login'))
+        
         data=get_data()
         lot=Parking_lot.query.filter_by(id=data['lot_id']).first()
         return Response(render_template('edit_lot.html',lot=lot),mimetype='text/html')
+    @auth_required('session')
     def post(self):
-        Data=get_data()
-
-        Data['lot_id']=int(Data['lot_id'])
-        Data['spot']=int(Data['spot'])
-        Data['price']=int(Data['price'])
+        if not current_user.has_role('admin'):
+            flash('Permission Denied','error')
+            return redirect(url_for('auth.login'))
         
-        lot=Parking_lot.query.filter_by(id=Data['lot_id']).first()
-        for i in range(Data['spot']):
-            new_spot=Parking_spot(price_per_hour=Data['price'],lot_id=Data['lot_id'])
+        Data=get_data()
+        fields=['Lot ID','Lot Location','Address','Pincode','Spot','Price']
+        message=check(Data,fields)
+        if message:
+            flash(f"{message}",'error')
+            return redirect('/admin')
+        
+
+        Data['Lot ID']=int(Data['Lot ID'])
+        Data['Spot']=int(Data['Spot'])
+        Data['Price']=int(Data['Price'])
+        
+        lot=Parking_lot.query.filter_by(id=Data['Lot ID']).first()
+        for i in range(Data['Spot']):
+            new_spot=Parking_spot(price_per_hour=Data['Price'],lot_id=Data['Lot ID'])
             db.session.add(new_spot)
         count=0
         total_price=0
@@ -277,7 +365,7 @@ class Edit_Lot(Resource):
             count+=1
             total_price+=int(spot.price_per_hour)
         lot.avg_price=total_price//count
-        lot.max_spot+=Data['spot']
+        lot.max_spot+=Data['Spot']
         db.session.commit()
         if request.is_json:
             return {'message':'spot successfully created'}
@@ -286,28 +374,41 @@ class Edit_Lot(Resource):
 
 
 class Add_Lot(Resource):
+    @auth_required('session')
     def get(self):
+        if not current_user.has_role('admin'):
+            flash('Permission Denied','error')
+            return redirect(url_for('auth.login'))
         return Response(render_template('add_lot.html'),mimetype='text/html')
+    @auth_required('session')
     def post(self):
+        if not current_user.has_role('admin'):
+            flash('Permission Denied','error')
+            return redirect(url_for('auth.login'))
 
         Data=get_data()
-      
-        Data['pincode']=int(Data['pincode'])
-        Data['price']=int(Data['price'])
-        Data['spot']=int(Data['spot'])
-        #check if usser input is none
-        if None in Data.values():
-            flash('Please Check Entered Details','error')
+        fields=['Pincode','Price','Spot','Location','Address']
+        message=check(Data,fields)
+        if message:
+            flash(f"{message}",'error')
+            return redirect('/admin')
+        Data['Pincode']=int(Data['Pincode'])
+        Data['Price']=int(Data['Price'])
+        Data['Spot']=int(Data['Spot'])
+        #check if user input is none
+        
+       
 
-        new_lot=Parking_lot(location=Data['location'],address=Data['address'],pin_code=Data['pincode'],avg_price=Data['price'],max_spot=Data['spot'])
+        new_lot=Parking_lot(location=Data['Location'],address=Data['Address'],pin_code=Data['Pincode'],avg_price=Data['Price'],max_spot=Data['Spot'])
         db.session.add(new_lot)
         db.session.flush()
         
         #now created spot as per the max spot
-        for i in range(Data['spot']):
-            new_spot=Parking_spot(price_per_hour=Data['price'],lot_id=new_lot.id)
+        for i in range(Data['Spot']):
+            new_spot=Parking_spot(price_per_hour=Data['Price'],lot_id=new_lot.id)
             db.session.add(new_spot)
         db.session.commit()
+        flash('Lot is Created','success')
         if request.is_json:
             return jsonify({'message':'Lot is Successfully created'})
         return redirect(url_for('main.admin_lot'))
@@ -315,7 +416,11 @@ class Add_Lot(Resource):
        
 
 class Delete_Lot(Resource):
+    @auth_required('session')
     def post(self):
+        if not current_user.has_role('admin'):
+            flash('Permission Denied','error')
+            return redirect(url_for('auth.login'))
         data=get_data()
         lot=Parking_lot.query.filter_by(id=data['lot_id']).first()
         for spot in lot.spots:
@@ -330,18 +435,25 @@ class Delete_Lot(Resource):
 
 
 #spots class
-
-class Spot(Resource):
-    def get(self):
-        data=get_data()
-        spot=Parking_spot.query.filter_by(id=data['spot_id']).first()
-        lot=spot.lot
-        rspot=spot.reserved.first()
+@auth_required('session')
+@main.route('/spot')
+def spot():
+    if not current_user.has_role('admin'):
+        flash('Permission Denied','error')
+        return redirect(url_for('auth.login'))
+    data=get_data()
+    spot=Parking_spot.query.filter_by(id=data['spot_id']).first()
+    lot=spot.lot
+    rspot=spot.reserved.first()
         
 
-        return Response(render_template('spot.html',spot=spot,lot=lot),mimetype='text/html')
+    return render_template('spot.html',spot=spot,lot=lot)
 class Delete_Spot(Resource):
+    @auth_required('session')
     def post(self):
+        if not current_user.has_role('admin'):
+            flash('Permission Denied','error')
+            return redirect(url_for('auth.login'))
         
         data=get_data()
         spot=Parking_spot.query.filter_by(id=data['spot_id']).first()
@@ -360,15 +472,23 @@ class Delete_Spot(Resource):
     
 
 #user dashboard 
-
-class User_Dashboard(Resource):
-    def get(self):
-        data=get_data()
+@auth_required('session')
+@main.route('/user_dashboard',methods=['POST','GET'])
+def user_dashboard():
+    data=get_data()
+    if not current_user.is_authenticated:
+        return redirect('/login')
         
-        user=User.query.filter_by(id=data['user_id']).first()
-        user_spot=user.spot.all()
-        lots=Parking_lot.query.all()
-        return Response(render_template('user_dashboard.html',user=user,user_spot=user_spot,lots=lots))
+    if str(current_user.id) != data['user_id']:
+        #print(current_user.id,data['user_id'],sep=',')
+        flash('Permission Denied','error')
+        return redirect(url_for('auth.login'))
+        
+    user=User.query.filter_by(id=data['user_id']).first()
+    
+    user_spot=user.spot.filter_by(is_released=False).all()
+    lots=Parking_lot.query.all()
+    return render_template('user_dashboard.html',user=user,user_spot=user_spot,lots=lots)
 
 
 
@@ -378,8 +498,12 @@ class User_Dashboard(Resource):
 #parking records
         
 class Park(Resource):
+    @auth_required('session')
     def get(self):
         data=get_data()
+        if str(current_user.id) != data['user_id']:
+            flash('Permission Denied','error')
+            return redirect(url_for('auth.login'))
         reserved_spot=Reserved_spot.query.filter_by(id=data['reserved_spot_id']).first()
         spot=reserved_spot.spot
         if reserved_spot.parked:
@@ -388,25 +512,34 @@ class Park(Resource):
         else:
             return Response(render_template('park_in.html',spot=spot,user_id=data['user_id'],reserved_spot_id=data['reserved_spot_id']),mimetype='text/html')
     
+    @auth_required('session')
     def post(self):
         Data=get_data()
+        if str(current_user.id) != Data['user_id']:
+            flash('Permission Denied','error')
+            return redirect(url_for('auth.login'))
+        fields=['user_id','Rserved Spot ID','Spot ID','Vehicle Company','Vehicle No Plate']
+        message=check(Data,fields)
+        if message:
+            flash(f"{message}",'error')
+            return redirect(url_for('user_dashboard',user_id=Data['user_id']))
         Data['user_id']=int(Data['user_id'])
-        Data['reserved_spot_id']=int(Data['reserved_spot_id'])
-        Data['spot_id']=int(Data['spot_id'])
+        Data['Reserved Spot ID']=int(Data['Reserved Spot ID'])
+        Data['SPot ID']=int(Data['Spot ID'])
     
 
-        reserved_spot=Reserved_spot.query.filter_by(id=Data['reserved_spot_id']).first() 
+        reserved_spot=Reserved_spot.query.filter_by(id=Data['Reserved Spot ID']).first() 
         user=User.query.filter_by(id=Data['user_id']).first()
 
         if not reserved_spot.parked:
-            Data['spot_price']=int(Data['spot_price'])
-            reserved_spot.vehicle_company=Data['vehicle_company']
-            reserved_spot.vehicle_no_plate=Data['vehicle_no_plate']
+            
+            reserved_spot.vehicle_company=Data['Vehicle Company']
+            reserved_spot.vehicle_no_plate=Data['Vehicle No Plate']
             reserved_spot.parked=True
             spot_data=reserved_spot.data.order_by(Spot_data.starting_timestamp.asc()).all()
             data=spot_data[-1]
-            data.vehicle_company=Data['vehicle_company']
-            data.vehicle_no_plate=Data['vehicle_no_plate']
+            data.vehicle_company=Data['Vehicle Company']
+            data.vehicle_no_plate=Data['Vehicle No Plate']
         
             db.session.commit()
             if request.is_json:
@@ -416,7 +549,7 @@ class Park(Resource):
         else:
             reserved_spot.parked=False
         
-            data=reserved_spot.data.all()
+            data=reserved_spot.data.order_by(Spot_data.starting_timestamp.asc()).all()
         
             spot_data=data[-1]
             spot_data.ending_timestamp=datetime.now()
@@ -438,12 +571,12 @@ class Park(Resource):
 
 
 class Release_Spot(Resource):
+    @auth_required('session')
     def get(self):
         data=get_data()
-        print(data['user_id'])
-        print('get request')
-        print(data.keys())
-        print(data.values())
+        if str(current_user.id) != data['user_id']:
+            return redirect(url_for('auth.login'))
+        
         reserved_spot=Reserved_spot.query.filter_by(id=data['reserved_spot_id']).first()
         spot=reserved_spot.spot
         spot_data=reserved_spot.data.order_by(Spot_data.starting_timestamp.asc()).all()
@@ -457,9 +590,16 @@ class Release_Spot(Resource):
         total_price=round(total_hours*price,1)
         
         return Response(render_template('release_spot.html',user_id=data['user_id'],reserved_spot_id=data['reserved_spot_id'],total_price=total_price,ending_timestamp=ending_timestamp,start=start,end=end,address=spot.lot.address),mimetype='text/html')
+    @auth_required('session')
     def post(self):
         Data=get_data()
-        
+        if str(current_user.id) != Data['user_id']:
+            return redirect(url_for('auth.login'))
+        fields=['reserved_spot_id','user_id','ending','price']
+        message=check(Data,fields)
+        if message:
+            flash(f"{message}",'error')
+            return redirect(url_for('main.user_dashboard',user_id=Data['user_id']))
         Data['reserved_spot_id']=int(Data['reserved_spot_id'])
         
         Data['ending']=datetime.strptime(Data['ending'],'%Y-%m-%d %H:%M:%S.%f')
@@ -510,27 +650,42 @@ class Release_Spot(Resource):
         
     
         
-
-class Profile(Resource):
-    def get(self):
-        data=get_data()
-        user=User.query.filter_by(id=data['user_id']).first()
+@auth_required('session')
+@main.route('/profile')
+def profile():
+    data=get_data()
+    if str(current_user.id) != data['user_id']:
+        return redirect(url_for('auth.login'))
     
-        return Response(render_template('profile.html',user=user),mimetype='text/html')
+    user=User.query.filter_by(id=data['user_id']).first()
+    
+    return render_template('profile.html',user=user)
+
+
 class Password(Resource):
+    @auth_required('session')
     def get(self):
         data=get_data()
+        if str(current_user.id) != data['user_id']:
+            return redirect(url_for('auth.login'))
         user=User.query.filter_by(id=data['user_id']).first()
 
     
         return Response(render_template('password.html',user=user),mimetype='text/html')
+    @auth_required('session')
     def post(self):
         Data=get_data()
-        
-        
-        
+        if str(current_user.id) != Data['user_id']:
+            return redirect(url_for('auth.login'))
+        fields=['user_id','current_password','new_password','re_password']
+        message=check(Data,fields)
+        if message:
+            flash(f"{message}",'error')
+            return redirect(url_for('auth.register'))
         user=User.query.filter_by(id=Data['user_id']).first()
-        
+        if Data['re_password'] !=Data['new_password']:
+            flash('Please Check Entered New Password')
+            return redirect(url_for('main.password',user_id=Data['user_id']))
         if check_password_hash(user.password,Data['current_password']):
             
             hash_password=generate_password_hash(Data['new_password'],salt_length=16)
@@ -551,8 +706,9 @@ class User_Info(Resource):
         data=get_data()
         user=User.query.filter_by(id=data['user_id']).first()
         reserved_spot=user.spot.order_by(Reserved_spot.id.asc()).all()
-        
-        return Response(render_template('user_info.html',user=user,reserved_spot=reserved_spot),mimetype='text/html')
+        role=(current_user.roles)[0].name
+       
+        return Response(render_template('user_info.html',role=role,user=user,reserved_spot=reserved_spot),mimetype='text/html')
   
 class Chart(Resource):
     def get(self):
@@ -560,18 +716,19 @@ class Chart(Resource):
         data1={}
         data1['labels']=[]
         data1['values']=[]
-        users=User.query.filter_by(role='user').all()
+        users=User.query.filter(User.roles.any(name ='user')).all()
         for user in users:
             data1['labels'].append(user.name)
             data1['values'].append(len(user.spot.all()))
         # active vs inactive users
         data4={}
-        data4['inactive']=[]
-        data4['active']=[]
-        active_user=User.query.filter_by(role='user' ,is_active=True).all()
-        inactive_user=User.query.filter_by(role='user' ,is_active=False).all()
-        data4['active']=len(active_user)
-        data4['inactive']=len(inactive_user)
+        data4['labels']=[]
+        data4['values']=[]
+    
+        active_user=User.query.filter(User.roles.any(name='user'),User.is_online==True).all()
+        inactive_user=User.query.filter(User.roles.any(name='user') ,User.is_online==False).all()
+        data4['labels']=['Active Use','Inactive User']
+        data4['values']=[len(active_user),len(inactive_user)]
         print(data4)
  
 
@@ -583,7 +740,7 @@ class Chart(Resource):
         for lot in lots:
             data2['labels'].append(lot.id)
             data2['values'].append(len(lot.spots.all()))
-        print(data2)
+        
 
 
         # no of reserved_spot per perking_lot
@@ -599,7 +756,7 @@ class Chart(Resource):
                     count+=1
             
             data3['values'].append(count)
-        print(data3)
+       
 
 
         #income coming from per lot
@@ -625,7 +782,7 @@ class Chart(Resource):
                         count+=price
             data5['values'].append(count)
 
-        print(data5)
+     
         data6={}
         data6['labels']=[]
         data6['values']=[]
@@ -642,7 +799,7 @@ class Spot_Info(Resource):
         spot=Reserved_spot.query.filter_by(spot_id=data['spot_id']).first()
         lot=Parking_spot.query.filter_by(id=data['spot_id']).first().lot
         if not spot:
-            flash('Spot is Not Reserved Till Now')
+            flash('Spot is Not Reserved Once Till Now','error')
             return redirect(url_for('main.admin_spot'))
         spot=spot.data.all()
         
@@ -652,7 +809,28 @@ class Spot_Info(Resource):
         return Response(render_template('spot_info.html',rspots=spot,lot=lot),mimetype='text/html')
 
 
+@auth.route('/logout')
+@auth_required('session')
+def logout():
+    data=get_data()
+    if current_user.has_role('admin'):
+        
+        logout_user()
+        flash('Admin Logout successfully','success')
+        return redirect(url_for('auth.login'))
 
+    elif str(current_user.id) != data['user_id']:
+        flash('Permission Denied','error')
+        return redirect(url_for('auth.login'))
+    else:
+        current_user.is_online=False
+        current_user.last_seen=datetime.now()
+   
+        logout_user()
+        db.session.commit()
+        
+        flash('User Logout Successfully','success')
+        return redirect(url_for('auth.login'))
 
 
         
@@ -678,26 +856,27 @@ class Spot_Info(Resource):
 #main=Blueprint('main',__name__)
 #auth_api=Api(auth)
 #main_api=Api(main)
-auth_api.add_resource(Login,'/login')
+
 auth_api.add_resource(Register,'/register')
-main_api.add_resource(Home,'/')
-main_api.add_resource(Admin,'/admin')
-main_api.add_resource(Admin_Lot,'/admin_lot')
-main_api.add_resource(Admin_Spot,'/admin_spot')
+
 main_api.add_resource(Book,'/book')
-main_api.add_resource(Lot,'/lot')
+
 main_api.add_resource(Add_Lot,'/add_lot')
 main_api.add_resource(Delete_Lot,'/delete_lot')
 main_api.add_resource(Edit_Lot,'/edit_lot')
-main_api.add_resource(User_Dashboard,'/user_dashboard')
+
 main_api.add_resource(Book_Spot,'/book_spot')
 main_api.add_resource(Park, '/park')
 main_api.add_resource(Release_Spot,'/release_spot')
-main_api.add_resource(Profile,'/profile')
+
 main_api.add_resource(Password,'/password')
 main_api.add_resource(Search,'/search')
-main_api.add_resource(Spot,'/spot')
+
 main_api.add_resource(Delete_Spot,'/delete_spot')
 main_api.add_resource(User_Info,'/user_info')
 main_api.add_resource(Spot_Info,'/spot_info')
 main_api.add_resource(Chart,'/chart')
+
+main_api.add_resource(Download_User,'/download_user')
+main_api.add_resource(Download_Lot,'/download_lot')
+main_api.add_resource(Download_Spot,'/download_spot')

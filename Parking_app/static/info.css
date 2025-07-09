@@ -1,49 +1,234 @@
-.reserved .spot{
-    width:180px;
+@import url('https://fonts.googleapis.com/css2?family=Alumni+Sans+SC:ital,wght@0,100..900;1,100..900&family=LXGW+Marker+Gothic&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap');
+
+:root{
     
+    --mid:'Lato';
+    --large:'Roboto Condensed';
+
+    --white:#fff;
+    --grey:#E0E0E0;
+    --lightgrey:#E0E0E0;
+    --orange:#FF8C00;
+    --coral:#FF7F50;
+    --navy:#003366;
+    --yellow:#FFD700;
+    --skyblue:#87CEEB;
+    --mustered:#FFDE59;
+    --dark:#121212;
+    --darker:#1e1e1e;
+    --lightgrey:#2d2d2d;
+    --box:box-shadow: 0 0 10px rgba(0,0,0,0.5)
 }
-table{
-    width:95%;
-    padding: 10px;
-    margin: 15px;
-    margin:10px;
-    table-layout: fixed;
-    border-collapse: collapse;
-     
- 
-    
-  
-}
-table thead th{
-margin-left: 5px;
-    font-size: 15px;
-    font-family: var(--mid);
-    background-color: black;
-    color: white;
-   
-}
-th,td{
-    background-color: white;
-    text-align: center;
-    font-family: var(--mid);
-    padding: 8px;
-    border-bottom: 1px solid black;
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-td:last-child{
-    display: flex;
-    align-items: center;
-   justify-content: center;
-   width: 100%;
-   
+lightgrey{
+    list-style: none;
 }
-main .data{
-    display: none;
+a{
+    text-decoration: none;
 }
-main .content .graph{
-    display: none;
-}
-main .content .container{
-    width:95%;
-}
+        main {
+            padding: 20px;
+            width: 100%;
+        }
 
+        main .reserved {
+            min-width: fit-content;
+            width: 95%;
+            max-height: 50%;
+            border: 0.5px solid black;
+            border-radius: 20px;
+            overflow: scroll;
+            scrollbar-width: none;
+            scroll-behavior: smooth;
+            margin-left: 50px;
+
+            margin-bottom: 30px;
+        }
+
+        main .reserved .spot {
+            display: block;
+            height: 40px;
+            width: 140px;
+            font-family: var(--large);
+            font-size: 28px;
+            font-weight: 400;
+            border: 0.5px solid black;
+            border-radius: 20px 0px 40px 0px;
+            background-color: var(--dark);
+            color: var(--white);
+            padding-left: 10px;
+            position: relative;
+            margin-bottom: 20px;
+
+        }
+
+        main .reserved span::before {
+            content: '';
+            position: absolute;
+            bottom: -21px;
+            left: -1px;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background-color: var(--white);
+            box-shadow: -9px -15px 1px 1px var(--dark);
+
+        }
+
+        main .reserved span::after {
+            content: '';
+            position: absolute;
+            top: -1px;
+            right: -21px;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background-color: var(--white);
+            box-shadow: -9px -15px 1px 1px var(--dark);
+
+        }
+
+        main .all {
+            overflow: scroll;
+            scrollbar-width: none;
+            scroll-behavior: smooth;
+            max-height: 50%;
+            border: 0.5px solid var(--dark);
+            border-radius: 20px;
+            min-width: fit-content;
+            width: 95%;
+            margin-left: 50px;
+
+
+        }
+
+
+        .form {
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px;
+        }
+
+        .form a {
+            display: flex;
+            align-items: center;
+            background-color: red;
+        }
+
+        .bt {
+            margin-left: 5px;
+            height: 30px;
+            width: 70px;
+            border: none;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            font-family: var(--mid);
+            transition: all 0.5s ease;
+        }
+
+        .bt:hover {
+            color: var(--white);
+            background-color: var(--darker);
+          
+            transform: scale(1.09);
+        }
+
+        .profile .bt:hover {
+            background-color: var(--darker);
+            transform: scale(1.09);
+
+        }
+
+        main .all span {
+            display: block;
+            height: 38px;
+            width: 140px;
+            font-family: var(--large);
+            font-size: 28px;
+            font-weight: 400;
+            border: 0.5px solid black;
+            border-radius: 20px 0px 40px 0px;
+            background-color: var(--dark);
+            color: var(--white);
+            padding-left: 10px;
+            position: relative;
+            margin-bottom: 20px;
+
+        }
+
+        main .all span::before {
+            content: '';
+            position: absolute;
+            bottom: -21px;
+            left: -1px;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background-color: var(--white);
+            box-shadow: -9px -15px 1px 1px var(--dark);
+
+        }
+
+        main .all span::after {
+            content: '';
+            position: absolute;
+            top: -1px;
+            right: -21px;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background-color: var(--white);
+            box-shadow: -9px -15px 1px 1px var(--dark);
+
+        }
+
+        .back {
+            margin-left: 75px;
+        }
+
+        table {
+            width: 95%;
+            padding: 10px;
+            margin: 15px;
+            margin: 10px;
+            table-layout: fixed;
+            border-collapse: collapse;
+
+
+
+        }
+
+        table thead th {
+            margin-left: 5px;
+            font-size: 15px;
+            font-family: var(--mid);
+            background-color: gray;
+            color: white;
+        }
+
+        th,
+        td {
+
+            text-align: center;
+            font-family: var(--mid);
+            padding: 8px;
+            border-bottom: 1px solid black;
+        }
+
+        td {
+            font-size: 15px;
+           
+        }
+        .bt{
+            margin-right: 1120px;
+        }
+
+    

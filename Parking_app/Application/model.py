@@ -1,11 +1,19 @@
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime,timezone
-
+from flask_security import UserMixin,RoleMixin
 db=SQLAlchemy()
 
 #create al basic table for the web
+roles_users = db.Table('roles_users',
+    db.Column('user_id', db.Integer, db.ForeignKey('user.id')),
+    db.Column('role_id', db.Integer, db.ForeignKey('role.id')))
 
-class User(db.Model):
+class Role(db.Model, RoleMixin):
+  id = db.Column(db.Integer, primary_key=True,autoincrement=True)
+  name = db.Column(db.String, unique=True)
+  description = db.Column(db.String)
+  users=db.relationship('User',secondary=roles_users,back_populates='roles')
+class User(db.Model,UserMixin):
     __tablename__='user'
     id=db.Column(db.Integer,primary_key=True,autoincrement=True)
     user_name=db.Column(db.String,unique=True,nullable=False)
@@ -16,10 +24,13 @@ class User(db.Model):
     pincode=db.Column(db.String,unique=False,nullable=False)
     contact=db.Column(db.String,unique=True,nullable=False)
     created_at=db.Column(db.DateTime,default=lambda:datetime.now(),unique=False,nullable=False)
-    is_active=db.Column(db.Boolean,default=True,unique=False,nullable=False)
-    is_blocked=db.Column(db.Boolean,default=False,unique=False,nullable=False)
+    active=db.Column(db.Boolean,default=True,unique=False,nullable=False)
+    is_online=db.Column(db.Boolean,default=True,unique=False,nullable=False)
+    
     last_seen=db.Column(db.DateTime,default=lambda:datetime.now(),unique=False,nullable=False)
-    role=db.Column(db.String,default='user',unique=False,nullable=False)
+    fs_uniquifier = db.Column(db.String, unique=True, nullable=False)
+    
+    roles=db.relationship('Role',secondary=roles_users,back_populates='users')
     spot=db.relationship('Reserved_spot',back_populates='user',cascade='all,delete-orphan',lazy='dynamic')
     data=db.relationship('Spot_data',back_populates='user',lazy='dynamic')
 
@@ -50,6 +61,18 @@ class Parking_lot(db.Model):
     pin_code=db.Column(db.String,unique=False,nullable=False)
     
     spots=db.relationship('Parking_spot',back_populates='lot',cascade='all,delete-orphan',lazy='dynamic')
+    def give_data(self):
+        return {
+                'Lot ID':self.id,
+                'Lot Loctaion':self.location,
+                'Lot Address':self.address,
+                'Lot Pincode':self.pin_code,
+                'Created on':self.created_at.strftime('%Y-%m-%d'),
+                'Created At':self.created_at.strftime('%H:%M'),
+                'Lot Average Price':self.avg_price,
+                'Lot Maximum Spot':self.max_spot,
+                
+            }
 
 class Parking_spot(db.Model):
     __tablename__='parking_spot'

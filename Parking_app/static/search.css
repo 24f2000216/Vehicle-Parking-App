@@ -1,7 +1,38 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 span{
     font-size: 34px;
     font-weight: 500px;
     font-style: oblique;
     font-family: sans-serif;
    
+}
+
+body{
+    padding: 40px;
+}
+main{
+    padding: 20px;
+    width:90vw;
+   
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+   background-color: lightgray;
+   border-radius: 20px;
+   margin-bottom: 20px;
+}
+main .reserved{
+    background-color: #fff;
+    margin:10px;
+   width:100%;
+}
+.bt{
+    margin-left: 10px;
+}
+main .reserved .spot{
+    width:200px;
 }

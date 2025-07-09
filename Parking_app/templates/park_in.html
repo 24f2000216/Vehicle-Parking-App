@@ -14,23 +14,23 @@ My Spot
     
 </div>
 <div class="data">
-    <input type="hidden" name="reserved_spot_id" value="{{reserved_spot_id}}">
+    <input type="hidden" name="Reserved Spot ID" value="{{reserved_spot_id}}" >
 </div>
 <div class="data">
-    <input type="text"   name="spot_id" value="{{spot.id}}" placeholder="{{spot.id}}">
-    <label for spot_id>Spot ID:{{spot.id}}</label>
+    <input type="text"   name="Spot ID" value="{{spot.id}}" placeholder="{{spot.id}}" readonly>
+    <label for="Spot ID">Spot ID:{{spot.id}}</label>
 </div>
 <div class="data">
-    <input type="text"   name="spot_price" value="{{spot.price_per_hour}}">
-    <label for="spot_price">Spot Price:{{spot.price_per_hour}}</label>
+    <input type="text"   name="Spot Price" value="{{spot.price_per_hour}}" readonly>
+    <label for="Spot Price">Spot Price:{{spot.price_per_hour}}</label>
 </div>
 <div class="data">
-    <input type="text" name="vehicle_company">
-    <label for="vehicle_company">Enter Vechicle Comapany</label>
+    <input type="text" name="Vehicle Company">
+    <label for="Vehicle Company">Enter Vechicle Comapany</label>
 </div>
 <div class="data">
-    <input type="text" name="vehicle_no_plate">
-    <label for="vehicle_no_plate">Enter Vehicle No Plate</label>
+    <input type="text" name="Vehicle No Plate">
+    <label for="Vehicle No Plate">Enter Vehicle No Plate</label>
 </div>
 
 {% endblock %}

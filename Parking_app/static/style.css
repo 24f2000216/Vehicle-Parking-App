@@ -328,6 +328,7 @@ main .data{
     
 }
 
+
 @media(max-width:700px){
     main .content .graph{
         flex-direction: column;
@@ -413,24 +414,30 @@ main .content .container{
 
 }
 main .content .graph{
-    height: 250px;
+    height: 350px;
     width:90%;
     margin:5px;
-    margin-left: 40px;
+    margin-left: 50px;
     padding: 5px;
     display: flex;
+    border-radius: 10px;
+    background-color: var(--lightgrey);
+    transition: all 0.5s ease;
     
     
+}
+main .content .graph:hover{
+    background-color: rgba(221, 218, 218, 0.459);
+    transform: scale(1.009);
 }
 main .content .graph .js{
+    padding:20px;
     margin-left:5px;
-    width:50%;
-}
-main .content .graph .js #chart1{
     width:100%;
-   
-    width:400px;
+    height:350px;
+    
 }
+
 
 main .content .container .tab .text{
     font-family: var(--mid);
@@ -494,15 +501,17 @@ main .container .tab{
 
 
 }
+
 main .content .tab .bt{
-    margin: 5px;
-    height: 30px;
+    margin:5px;
+    height: 40px;
     width: 70px;
     border: none;
     border-radius: 20px;
     font-size: 13px;
     font-weight: 600;
     transition: all 0.5s ease;
+   
 }
 main .content .tab .bt:hover{
     color: var(--white);
@@ -547,7 +556,10 @@ main .content .lot{
 
 main .content .spot{
     height:fit-content;
-    min-height:400px;
+    width:89vw;
+    
+    
+
    
 
 
@@ -788,3 +800,10 @@ td:last-child{
             padding-left: 20px;
             font-weight: 500;
         }
+p{
+    font-size :24px;
+    font-family: var(--mid);
+    font-style: oblique;
+    font-weight: 400;
+    margin:10px;
+}

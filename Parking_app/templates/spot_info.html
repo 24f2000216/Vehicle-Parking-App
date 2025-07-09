@@ -1,12 +1,19 @@
-{% extends "admin.html" %}
-{% block sheet %}
-<link rel="stylesheet" href="/static/info.css">
-{% endblock %}
-{% block tabletitle %}
-Spot Info
-{% endblock %}
-{% block table %}
-{% for rspot in rspots %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/info.css">
+    <link rel="stylesheet" href="/static/search.css">
+    
+    <title>Spot Info</title>
+</head>
+<body>
+    <main>
+        {% for rspot in rspots %}
+        <section class="reserved">
+            <span class="spot">Reserved ID:{{rspot.id}}</span>
+       
 <table>
     <thead>
         <tr>
@@ -16,8 +23,7 @@ Spot Info
             <th>Allotment Time</th>
             <th>Released On</th>
             <th>Released Time</th>
-            <th>Status</th>
-            <th>No Plate</th>
+           
             <th>Price</th>
         
         </tr>
@@ -31,37 +37,21 @@ Spot Info
             <td>{{rspot.starting_timestamp.date()}}</td>
             <td>{{rspot.starting_timestamp.strftime('%H:%M')}}</td>
             {% if rspot.ending_timestamp %}
-                {% if rspot.vechicle_company %}
+                
                 <td>{{rspot.ending_timestamp.date()}}</td>
                 <td>{{rspot.ending_timestamp.strftime('%H:%M')}}</td>
-                
-                <td>{{rspot.vehicle_no_plate}}</td>
                 <td>{{rspot.total_price}}</td>
-                
-                {% else %}
-                <td>{{rspot.ending_timestamp.date()}}</td>
-                <td>{{rspot.ending_timestamp.strftime('%H:%M')}}</td>
-                
-                <td>Vacant</td>
-                <td>{{rspot.total_price}}</td>
-                {% endif %}
+               
+               
                 
                
             {% else %}
-                {% if rspot.vechicle_company %}
+           
                 <td>Occupied</td>
                 <td>Occupied</td>
-            
-                <td>{{rspot.vehicle_no_plate}}</td>
                 <td>Not Calculated</td>
-                {% else %}
-                <td>Occupied</td>
-                <td>Occupied</td>
-                <td>Vacant</td>
-                <td>Vacant</td>
-                <td>Not Calculated</td>
-                {% endif %}
                 
+               
                
             {% endif%}
 
@@ -69,6 +59,18 @@ Spot Info
     
     </tbody>
 </table>
+
+</section>
 {% endfor %}
 
-{% endblock %}
+<a href="/admin">
+    <button class="bt">
+        Back
+    </button>
+</a>
+
+
+</main>
+    
+</body>
+</html>
