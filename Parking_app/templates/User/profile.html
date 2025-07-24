@@ -1,0 +1,77 @@
+{% extends "Layouts/base2.html" %}
+{% block sheet %}
+<link rel="stylesheet" href="/static/CSS/profile.css">
+{% endblock %}
+{% block doctitle %}
+Profile
+{% endblock %}
+{% block title %}
+My Profile
+{% endblock %}
+{% block data %}
+
+<div class="data">
+    <div class="sub">
+        <sapn class="head">
+            User Name:
+        </sapn>
+        <span class="tail">
+            {{user.name}}
+        </span>
+    </div>
+</div>
+<div class="data">
+    <div class="sub">
+        <sapn class="head">
+            Email:
+        </sapn>
+        <span class="tail">
+            {{user.email}}
+        </span>
+    </div>
+</div>
+<div class="data">
+    <div class="sub">
+        <sapn class="head">
+            Address:
+        </sapn>
+        <span class="tail">
+            {{user.address}}
+        </span>
+    </div>
+</div>
+<div class="data">
+    <div class="sub">
+        <sapn class="head">
+            Pincode
+        </sapn>
+        <span class="tail">
+            {{user.pincode}}
+        </span>
+    </div>
+</div>
+<div class="data">
+    <div class="sub">
+        <sapn class="head">
+            Contact
+        </sapn>
+        <span class="tail">
+            {{user.contact}}
+        </span>
+    </div>
+</div>
+{% if key == False %}
+<div class="box">
+    <span class="text">
+        Change Password?
+    </span>
+    <a href="{{url_for('auth.password',user_id=user.id)}}">
+        Click Here
+    </a>
+
+                
+                
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,20 @@
+.box .left .img{
+    background-image: url('/static/Images/login2.png');
+    background-size: contain;
+}    
+.box .right .form{
+    height:fit-content;
+
+}
+
+.box .right .up .title{
+    height:35px;
+}
+.box .right .form .down .data .container .bt{
+    width:60px;
+    color:black;
+    border: none;
+}
+.box .right .form .down .data .container:nth-last-child(2){
+    margin-bottom: 0px;
+}

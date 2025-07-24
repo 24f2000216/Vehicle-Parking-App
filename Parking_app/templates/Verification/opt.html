@@ -1,0 +1,37 @@
+{% extends 'Layouts/form.html' %}
+{% block sheet %}
+<link rel="stylesheet" href="/static/CSS/verify.css">
+
+
+{% endblock %}
+{% block doctitle %}
+OTP Verification
+{% endblock %}
+{% block title %}
+Verify
+{% endblock %}
+{% block route %}
+/otp_verify/{{token}}
+{% endblock %}
+{% block form %}
+
+<div class="data ">
+    <input type="number" name="0" min="0" max="9" required>
+</div>
+<div class="data ">
+    <input type="number" name="1"  min="0" max="9" required>
+</div>
+<div class="data ">
+    <input type="number" name="2"  min="0" max="9" required>
+</div>
+<div class="data ">
+    <input type="number" name="3"  min="0" max="9" required>
+</div>
+<div class="data ">
+    <input type="number" name="4"  min="0" max="9" required>
+</div>
+<div class="data ">
+    <input type="number" name="5"  min="0" max="9" required>
+</div>
+
+{% endblock %}

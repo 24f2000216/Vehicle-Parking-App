@@ -11,5 +11,11 @@ class Config():
 
     SECURITY_MSG_UNAUTHENTICATED=('PLease Login to Continue','error')
     SECURITY_MSG_UNAUTHORIZED=('Permission Denied','error')
+
+    MAIL_SERVER   = os.environ.get('Mail_Server')
+    MAIL_PORT     = os.environ.get('Mail_Port')
+    MAIL_USE_TLS  = os.environ.get('Mail_Use_TLS')
+    MAIL_USERNAME = os.environ.get('Mail_Username')
+    MAIL_PASSWORD = os.environ.get('Mail_Password')
     
    

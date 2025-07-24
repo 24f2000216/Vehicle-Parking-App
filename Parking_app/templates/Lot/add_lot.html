@@ -1,0 +1,37 @@
+{% extends "Layouts/form.html" %}
+{% block doctitle %}
+Add Lot
+{% endblock %}
+{% block title %}
+Lot
+{% endblock %}
+{% block route %}
+add_lot
+{% endblock %}
+{% block form %}
+<div class="data">
+    <input type="text" name="Location" minlength="6" maxlength="15" required>
+    <label for="Location">Enter Location</label>
+</div>
+<div class="data">
+    <input type="text" name="Address" minlength="10" maxlength="20"  required>
+    <label for="Address">Enter Address</label>
+</div>
+<div class="data">
+    <input type="number" name="Pincode" min="100000" max="999999"  required>
+    <label for="Pincode">Enter Pincode</label>
+</div>
+<div class="data">
+    <input type="number" name="Spot" min="1" max="100"  required>
+    <label for="Spot">Enter Spot Number</label>
+</div>
+<div class="data">
+    <input type="number" name="Price" min="1" maxlength="1000" required>
+    <label for="Price">Enter Price</label>
+</div>
+{% endblock %}
+
+
+
+
+

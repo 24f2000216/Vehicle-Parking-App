@@ -1,0 +1,49 @@
+{% extends "Layouts/form.html" %}
+{% block doctitle %}
+Release Spot
+{% endblock %}
+{% block title %}
+Release Spot
+{% endblock %}
+{% block route %}
+/release_spot
+{% endblock %}
+{% block form %}
+<div class="data">
+    <input type='hidden'  name="user_id" value='{{user_id}}'  required>
+
+</div>
+<div class="data">
+    <input type="hidden" name="ending"  value='{{ending_timestamp}}'required>
+    
+</div>
+<div class="data">
+    <input type='hidden'  name="reserved_spot_id" value='{{reserved_spot_id}}' placeholder="Reserved ID:{{reserved_spot_id}}" readonly required>
+    <input type='number'  placeholder="Reserved ID : {{reserved_spot_id}}" readonly required>
+    
+</div>
+
+<div class="data">
+    <input type='hidden'  name="address" value='{{address}}' minlength="10" maxlength="20" placeholder="Spot Address:{{address}}" readonly required>
+    <input type='text' minlength="10" maxlength="20" placeholder="Spot Address : {{address}}" readonly required>
+    
+</div>
+<div class="data">
+    <input type="hidden" name="start" value='{{start}}' minlength="10" maxlength="10"  placeholder="Alloted Time:{{start}}" readonly required>
+    <input type="text" minlength="10" maxlength="10"  placeholder="Alloted Time : {{start}}" readonly required>
+    
+</div>
+
+<div class="data">
+    <input type="hidden" name="end" value="{{end}}"   minlength="10" maxlength="10" placeholder="Released Time:{{end}}" readonly required>
+    <input type="text" minlength="10" maxlength="10" placeholder="Released Time : {{end}}" readonly required>
+    
+</div>
+<div class="data">
+    <input type="hidden" name="price" value="{{total_price}}"  placeholder="Total Price:{{total_price}}"  readonly required>
+    <input type="number" placeholder="Total Price : {{total_price}}"  readonly required>
+    
+    
+</div>
+
+{% endblock %}

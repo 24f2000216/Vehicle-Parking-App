@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/CSS/info.css">
+    <link rel="stylesheet" href="/static/CSS/search.css">
+    
+    <title>Spot Info</title>
+</head>
+<body>
+    <main>
+        {% for rspot in rspots %}
+        <section class="reserved">
+            <span class="spot">Reserved ID:{{rspot.id}}</span>
+            <p>Reserved by:{{rspot.user.user_name}}</p>
+            
+       
+<table>
+    <thead>
+        <tr>
+            <th>Alloted On</th>
+            <th>Allotment Time</th>
+            <th>Released On</th>
+            <th>Released Time</th>
+            <th>Vehicle Company</th>
+            <th>Vehicle No Plate</th>
+           
+            <th>Price</th>
+        
+        </tr>
+    </thead>
+    
+    <tbody>
+        {% for data in rspot.data.all() %}
+        <tr>
+           
+            
+        
+            <td>{{data.starting_timestamp.date()}}</td>
+            <td>{{data.starting_timestamp.strftime('%H:%M')}}</td>
+            {% if data.ending_timestamp %}
+                {% if data.vehicle_company %}
+                
+                <td>{{data.ending_timestamp.date()}}</td>
+                <td>{{data.ending_timestamp.strftime('%H:%M')}}</td>
+                <td>{{data.vehicle_company}}</td>
+                <td>{{data.vehicle_no_plate}}</td>
+                <td>{{data.price_till_now}}</td>
+                {% else %}
+                <td>{{data.ending_timestamp.date()}}</td>
+                <td>{{data.ending_timestamp.strftime('%H:%M')}}</td>
+                <td>No Vehicle Parked</td>
+                <td>No Vehicle Parked</td>
+                <td>{{data.price_till_now}}</td>
+                {% endif %}
+               
+               
+                
+               
+            {% else %}
+                {% if data.vehicle_comapny %}
+                <td>Occupied</td>
+                <td>Occupied</td>
+                <td>{{data.vehicle_company}}</td>
+                <td>{{data.vehicle_no_plate}}</td>
+                <td>To Be Calculated</td>
+                {% else %}
+                <td>Occupied</td>
+                <td>Occupied</td>
+                <td>No Vehicle Parked</td>
+                <td>No Vehicle Parked</td>
+                <td>To Be Calculated</td>
+                {% endif %}
+                
+               
+               
+            {% endif%}
+            {% endfor %}
+
+
+    
+    </tbody>
+</table>
+
+</section>
+{% endfor %}
+
+<a href="/admin">
+    <button class="bt">
+        Back
+    </button>
+</a>
+
+
+</main>
+    
+</body>
+</html>

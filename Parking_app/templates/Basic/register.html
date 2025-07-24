@@ -1,0 +1,54 @@
+{% extends 'Layouts/base.html' %}
+{% block style%}
+<link rel="stylesheet" href="/static/CSS/register.css">
+{% endblock %}
+{% block image %}
+<div class="img">
+    <span>You Are Choosing The Best</span>
+</div>
+{% endblock %}
+{% block formtitle %}
+Register
+{% endblock %}
+{% block form %}
+<form class="data" action='/register' method="post">
+    <div class="container">
+        <input type="text" name="User Name" minlength="5" maxlength="18"  required>
+        <label for="User Name">Enter User Name</label>
+    </div>
+    <div class="container">
+        <input type="text" name="Name" minlength="5" maxlength="18"  required>
+        <label for="Name">Enter Name</label>
+    </div>
+    <div class="container">
+        <input type="email" name="Email" minlength="16" maxlength="24"  required>
+        <label for="Email">Enter Email</label>
+
+    </div>
+    <div class="container">
+        <input type="password" name="Password"  minlength="8" maxlength="16"  required>
+        <label for="password">Enter Password</label>
+    </div>
+    <div class="container">
+        <input type="number" name="Contact" min="1000000000" max="9999999999"  required>
+        <label for="Contact">Enter Contact</label>
+    </div>
+    <div class="container">
+        <input type="text" name="Address" minlength="10" maxlength="20"  required>
+        <label for="address">Enter Address</label>
+    </div>
+    <div class="container">
+        <input type="number" name="Pincode"  min="100000" max="999999" required>
+        <label for="Pincode">Enter PinCode</label>
+    </div>
+    <div class="container">
+        <button class="bt">Register</button>
+    </div>
+    <div class="container">
+        <span>Already have Account!</span>
+        <a href="/login">Login</a>
+    </div>
+    
+</form>
+
+{% endblock %}

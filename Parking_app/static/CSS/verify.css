@@ -1,0 +1,51 @@
+.container{
+    height:50%;
+    width:30%;
+}
+.container .down{
+    position:relative;
+}
+.container .down .form{
+    width:100%;
+   flex-direction: row;
+   
+}
+.container .down .form .data{
+    height:70px;
+    width:90px;
+    border-radius: 5px;
+   
+    padding:10px;
+    margin:5px;
+}
+.container .down .form .data input::-webkit-inner-spin-button{
+    -webkit-appearance: none;
+    
+}
+.container .down .form .data input{
+    height: 100%;
+    width: 100%;
+    border-radius: 5px;
+ 
+   
+  
+}
+.container .down .form .data input:focus{
+    font-size: 20px;
+    font-family: sans-serif;
+    font-weight: 300;
+   
+}
+.container .down .form .data input:valid{
+    font-size: 20px;
+    font-family: sans-serif;
+    font-weight: 300;
+  
+
+}
+.container .down .form .data:last-child{
+   
+    position: absolute;
+    left:38%;
+    bottom: 30%;
+}

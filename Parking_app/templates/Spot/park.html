@@ -1,0 +1,96 @@
+{% extends "Layouts/base2.html" %}
+{% block doctitle %}
+Park Status
+{% endblock %}
+{% block title %}
+My Spot
+{% endblock %}
+{% block data %}
+
+<div class="data">
+    <div class="sub">
+        <sapn class="head">
+            Reserved ID:
+        </sapn>
+        <span class="tail">
+            {{rspot.id}}
+        </span>
+    </div>
+</div>
+<div class="data">
+    <div class="sub">
+        <sapn class="head">
+             Spot Address:
+        </sapn>
+        <span class="tail">
+             {{(spot.lot).address}}
+        </span>
+    </div>
+</div>
+<div class="data">
+    <div class="sub">
+        <sapn class="head">
+             Spot Alloted At:
+        </sapn>
+        <span class="tail">
+             {{rspot.starting_timestamp.date()}}
+        </span>
+    </div>
+</div>
+{% if rspot.parked %}
+<div class="data">
+    <div class="sub">
+        <sapn class="head">
+             Parked Vechicle:
+        </sapn>
+        <span class="tail">
+            
+                {{rspot.vehicle_company}}
+            
+                
+        </span>
+    </div>
+</div>
+<div class="data">
+    <div class="sub">
+        <sapn class="head">
+             Vehicle No plate
+        </sapn>
+        <span class="tail">
+            
+                {{rspot.vehicle_no_plate}}
+            
+        </span>
+    </div>
+</div>
+{% else %}
+<div class="data">
+    <div class="sub">
+        <sapn class="head">
+             Spot Status:
+        </sapn>
+        <span class="tail">
+             Empty
+        </span>
+    </div>
+</div>
+{% endif %}
+<div class="data">
+    <div class="sub">
+        <sapn class="head">
+             Spot Price Per Hour:
+        </sapn>
+        <span class="tail">
+             {{rspot.price_per_hour}}
+        </span>
+    </div>
+</div>
+<div class="box">
+                <form class='form' action="{{url_for('main.park',Reserved_Spot_ID=rspot.id,Spot_ID=spot.id,user_id=user_id)}}" method="post">
+                    <button class="bt">Parked Out</button>
+                    
+                    
+                </form>
+                
+</div>
+{% endblock %}

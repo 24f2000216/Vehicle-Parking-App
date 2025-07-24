@@ -1,0 +1,40 @@
+{% extends "Layouts/form.html" %}
+{% block doctitle %}
+Park
+{% endblock %}
+{% block title %}
+My Spot
+{% endblock %}
+{% block route %}
+/park
+{% endblock %}
+{% block form %}
+<div class="data">
+    <input type="hidden" name="user_id" value="{{user_id}}" required>
+    
+</div>
+<div class="data">
+    <input type="hidden" name="Reserved_Spot_ID" value="{{reserved_spot_id}}" required>
+</div>
+<div class="data">
+    <input type="hidden"   name="Spot_ID" value="{{spot.id}}" placeholder="{{('Spot ID: ' ~ spot.id) | safe}}" readonly>
+    <input type="number" style="font-weight:bolder;"  placeholder="{{'Spot ID: ' ~ spot.id}}" readonly>
+  
+   
+</div>
+
+<div class="data">
+    <input type="hidden"   name="Spot_Price" value="{{spot.price_per_hour}}" placeholder="Spot Price:{{spot.price_per_hour}}" readonly>
+     <input type="number" style="font-weight:bolder;"  placeholder="{{'Spot Price: ' ~ spot.price_per_hour}}" readonly>
+  
+</div>
+<div class="data">
+    <input type="text" name="Vehicle_Company"  minlength="4" maxlength="10" required>
+    <label for="Vehicle_Company">Enter Vechicle Comapany</label>
+</div>
+<div class="data">
+    <input type="text" name="Vehicle_No_Plate"  minlength="10" maxlength="10" required>
+    <label for="Vehicle_No_Plate">Enter Vehicle No Plate</label>
+</div>
+
+{% endblock %}

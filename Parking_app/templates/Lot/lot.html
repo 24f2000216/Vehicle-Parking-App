@@ -1,0 +1,78 @@
+{% extends "Layouts/base2.html" %}
+{% block doctitle %}
+Lot
+{% endblock %}
+{% block title %}
+Lot
+{% endblock %}
+{% block data %}
+
+<div class="data">
+    <div class="sub">
+        <sapn class="head">
+            Lot ID:
+        </sapn>
+        <span class="tail">
+            {{lot.id}}
+        </span>
+    </div>
+</div>
+<div class="data">
+    <div class="sub">
+        <sapn class="head">
+            Lot Location:
+        </sapn>
+        <span class="tail">
+            {{lot.location}}
+        </span>
+    </div>
+</div>
+<div class="data">
+    <div class="sub">
+        <sapn class="head">
+             Lot Address:
+        </sapn>
+        <span class="tail">
+             {{lot.address}}
+        </span>
+    </div>
+</div>
+<div class="data">
+    <div class="sub">
+        <sapn class="head">
+             Lot Pincode:
+        </sapn>
+        <span class="tail">
+             {{lot.pin_code}}
+        </span>
+    </div>
+</div>
+<div class="data">
+    <div class="sub">
+        <sapn class="head">
+             Lot Average Price:
+        </sapn>
+        <span class="tail">
+             {{lot.avg_price}}
+        </span>
+    </div>
+</div>
+<div class="data">
+    <div class="sub">
+        <sapn class="head">
+            Number of Spot:
+        </sapn>
+        <span class="tail">
+             {{lot.max_spot}}
+        </span>
+    </div>
+</div>
+<div class="box">
+                <a href="{{url_for('main.edit_lot',lot_id=lot.id)}}">
+                    <button class="bt">Edit</button>
+                </a>
+                <form action="{{url_for('main.delete_lot',lot_id=lot.id)}}" method="post">
+                    <button class="bt">Delete</button>
+                </form>
+            </div>
+{% endblock %}
