@@ -4,15 +4,17 @@ from flask_security import UserMixin,RoleMixin
 db=SQLAlchemy()
 
 #create al basic table for the web
-roles_users = db.Table('roles_users',
+User_Roles = db.Table('user_roles',
     db.Column('user_id', db.Integer, db.ForeignKey('user.id')),
     db.Column('role_id', db.Integer, db.ForeignKey('role.id')))
 
 class Role(db.Model, RoleMixin):
+  __tablename__='role'
   id = db.Column(db.Integer, primary_key=True,autoincrement=True)
   name = db.Column(db.String, unique=True)
   description = db.Column(db.String)
-  users=db.relationship('User',secondary=roles_users,back_populates='roles')
+  users=db.relationship('User',secondary=User_Roles,back_populates='roles')
+
 class User(db.Model,UserMixin):
     __tablename__='user'
     id=db.Column(db.Integer,primary_key=True,autoincrement=True)
@@ -22,7 +24,7 @@ class User(db.Model,UserMixin):
     password=db.Column(db.String,unique=False,nullable=False)
     address=db.Column(db.String,unique=False,nullable=False)
     pincode=db.Column(db.String,unique=False,nullable=False)
-    contact=db.Column(db.String,unique=True,nullable=False)
+    contact=db.Column(db.String,unique=False,nullable=False)
     created_at=db.Column(db.DateTime,default=lambda:datetime.now(),unique=False,nullable=False)
     active=db.Column(db.Boolean,default=True,unique=False,nullable=False)
     is_online=db.Column(db.Boolean,default=True,unique=False,nullable=False)
@@ -30,16 +32,18 @@ class User(db.Model,UserMixin):
     last_seen=db.Column(db.DateTime,default=lambda:datetime.now(),unique=False,nullable=False)
     fs_uniquifier = db.Column(db.String, unique=True, nullable=False)
     
-    roles=db.relationship('Role',secondary=roles_users,back_populates='users')
+    roles=db.relationship('Role',secondary=User_Roles,back_populates='users')
     spot=db.relationship('Reserved_spot',back_populates='user',cascade='all,delete-orphan',lazy='dynamic')
     tokens=db.relationship('Token',back_populates='user')
     def give_data(self):
         return {
-           'Name':self.name,
+           'Name':self.user_name,
+           "User Name":self.name,
            'Email':self.email,
            'Contact Details':self.contact,
            'Registered Date':str(self.created_at)[:10],
            'Registered Time':str(self.created_at)[11:16],
+           "Verified Status":self.is_verified,
          
 
 
@@ -97,7 +101,7 @@ class Reserved_spot(db.Model):
     id=db.Column(db.Integer,primary_key=True,autoincrement=True)
     starting_timestamp=db.Column(db.DateTime,default=lambda:datetime.now(),unique=False,nullable=False)
     ending_timestamp=db.Column(db.DateTime,unique=False,nullable=True)
-    vehicle_no_plate=db.Column(db.String,unique=True,nullable=True)
+    vehicle_no_plate=db.Column(db.String,unique=False,nullable=True)
     vehicle_company=db.Column(db.String,unique=False,nullable=True)
     parked=db.Column(db.Boolean,default=False,unique=False,nullable=False)
     is_released=db.Column(db.Boolean,default=False,unique=False,nullable=False)

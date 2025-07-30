@@ -1,7 +1,15 @@
 {% extends "Layouts/admin.html" %}
 {% block sheet %}
 <link rel="stylesheet" href="/static/CSS/admin1.css">
-
+<style>
+  table tbody td{
+    font-size: 15px;
+  }
+  td{
+    font-size: 15px;
+  }
+ 
+</style>
 
 {% endblock %}
 
@@ -29,8 +37,9 @@ Users
             <th>User Name</th>
             <th>User Email</th>
             <th>Register Date</th>
-            <th>Registration Time</th>
+         
             <th>User Contact</th>
+            <th>Verified</th>
             <th>Action</th>
             
         </tr>
@@ -41,8 +50,14 @@ Users
             <td>{{user.user_name}}</td>
             <td>{{user.email}}</td>
             <td>{{user.created_at.date()}}</td>
-            <td>{{user.created_at.strftime('%H:%M')}}</td>
+           
             <td>{{user.contact}}</td>
+          
+            {% if user.is_verified %}
+              <td>True</td>
+            {% else %}
+            <td>False</td>
+            {% endif %}
             <td>
               <form class="form" action="{{url_for('main.admin',user_id=user.id)}}" method="post">
               {% if not user.active %}

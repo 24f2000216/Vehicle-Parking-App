@@ -10,10 +10,18 @@
 </head>
 <body>
     <main>
+        {% if not rspots %}
+        <span>Don't Reserved Till Now</span>
+        {% endif %}
         {% for rspot in rspots %}
         <section class="reserved">
             <span class="spot">Reserved ID:{{rspot.id}}</span>
-            <p>Reserved by:{{rspot.user.user_name}}</p>
+            <div class="info">
+                <p>Reserved by: {{rspot.user.user_name}}</p>
+                <p>User Email: {{rspot.user.email}}</p>
+                <p>User Contact: {{rspot.user.contact}}</p>
+                <p>User Pincode: {{rspot.user.pincode}}</p>
+            </div>
             
        
 <table>

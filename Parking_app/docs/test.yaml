@@ -1,0 +1,1058 @@
+openapi: 3.0.0
+info:
+  title: Vehicle Parking App
+  description: |-
+    A Web service by which user can easy get parking spot for parking their vehicle and also manage their parking spot efficiently
+  version: "1.0.0"
+
+servers:
+  - url: http://localhost:5000
+tags:
+  - name: Auth
+    description: Register and Login Users
+    
+  - name: Lot
+    description: Manage Lot
+    
+  - name: Spot
+    description: Manage Spot
+    
+  - name: Book 
+    description: Book Spot
+    
+  - name: Charts
+    description: Charts for the application
+    
+  - name: Download
+    description: Downlaod application data(only admin can do so)
+    
+  - name: verification
+    description: verify User email
+    
+  - name: Block
+    description: Block a user
+    
+  - name: Park
+    description: par vechicle or check status of reserved spot
+    
+  - name: Password
+    description: User can chnage their password
+
+  - name: Forget Password
+    description: User can Recover Their Password if Forgetten
+    
+components:
+ securitySchemes:
+  CookieAuth:
+   type: apiKey
+   in: cookie
+   name: session
+   
+ schemas:
+  Message:
+    type: object
+    properties:
+       message:
+         type: string
+         example: "Response"
+paths:
+  /register:
+    post:
+      security: []
+      tags:
+        - Auth
+      summary: Create New Users.
+      description: Create a new User.
+      requestBody:
+        required: true
+        description: Enter Valid Details
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                User Name:
+                  type: string
+                  example: "User Name"
+                Name:
+                  type: string
+                  example: "Name"
+                Email:
+                  type: string
+                  format: email
+                  example: "User Email"
+                Password:
+                  type: string
+                  example: "Password"
+                Contact:
+                  type: string
+                  example: "User Contact"
+                Address:
+                  type: string
+                  example: "User Address"
+                Pincode:
+                  type: string
+                  example: "User Pincode"
+      responses:
+        '201':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '409':
+          description: User Already exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /login:
+    post:
+      security: []
+      tags:
+        - Auth
+      summary: Login Users.
+      description: User can Login.
+      requestBody:
+        required: true
+        description: Enter Valid Details
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                User Name:
+                  type: string
+                  example: "User Name"
+                Password:
+                  type: string
+                  example: "Password"
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '403':
+          description: User is Bloacked or Wrong Password
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          description: User Don't exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /admin:
+    post:
+      security: []
+      tags:
+        - Block
+      summary: Block a user
+      description: Admin can Block a user
+      requestBody:
+        required: true
+        description: Enter Valid User ID
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user_id:
+                  type: string
+                  example: "User ID"
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /lot:
+    get:
+      security:
+       - CookieAuth: []
+      tags:
+        - Lot
+      summary: Lot Information.
+      description: Lot Information
+      parameters:
+        - name: lot_id
+          in: query
+          schema:
+           type: string
+          required: true
+      
+      responses:
+        '403':
+          description: Permission Denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /add_lot:
+    post:
+      security:
+       - CookieAuth: []
+      tags:
+        - Lot
+      summary: Create a Lot.
+      description: Create a lot
+      requestBody:
+        required: true
+        description: Enter Valid Details
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                Location:
+                  type: string
+                  example: "Lot Location"
+                Address:
+                  type: string
+                  example: "Lot Address"
+                Pincode:
+                  type: string
+                  example: "Lot Pincode"
+                Spot:
+                  type: string
+                  example: "Number of Spot"
+                Price:
+                  type: string
+                  example: "Price per spot"
+      responses:
+        '403':
+          description: Permission Denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /edit_lot:
+    post:
+      security:
+       - CookieAuth: []
+      tags:
+        - Lot
+      summary: Make Chnages In a Lot
+      description: Make Changes In a Lot
+      requestBody:
+        required: true
+        description: Enter Valid Details
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                Lot_ID:
+                  type: string
+                  example: "Lot ID"
+                Spot:
+                  type: string
+                  example: "Add Spot Number"
+                Price:
+                  type: string
+                  example: "Price"
+      responses:
+        '403':
+          description: Permission Denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /delete_lot:
+    post:
+      security:
+       - CookieAuth: []
+      tags:
+        - Lot
+      summary: Delete Lot
+      description: Delete Lot
+      requestBody:
+        required: true
+        description: Enter Valid Details
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                lot_id:
+                  type: string
+                  example: "Lot ID"
+      responses:
+        '403':
+          description: Permission Denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /spot:
+    get:
+      security:
+       - CookieAuth: []
+      tags:
+        - Spot
+      summary: Get Spot Info
+      parameters:
+        - name: spot_id 
+          in: query
+          schema:
+           type: string
+          required: true
+      responses:
+        '403':
+          description: Permission Denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /delete_spot:
+    post:
+      security:
+       - CookieAuth: []
+      tags:
+        - Spot
+      summary: Delete Spot
+      description: Delete Spot
+      requestBody:
+        required: true
+        description: Enter Valid Details
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                spot_id:
+                  type: string
+                  example: "Spot ID"
+      responses:
+        '403':
+          description: Permission Denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /park:
+    get:
+      security:
+       - CookieAuth: []
+      tags:
+        - Spot
+      summary: Show Total Bill Till Now with spot relavant details
+      parameters:
+        - name: user_id
+          in: query
+          schema:
+           type: string
+          required: true
+        - name: reserved_spot_id
+          in: query
+          schema:
+           type: string
+          required: true
+        
+        
+        
+      responses:
+        '403':
+          description: Permission Denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+    post:
+      security:
+       - CookieAuth: []
+      tags:
+        - Park
+      summary: Parking In,Parking Out and Check Parked Status
+      description: Enter User and Reserved ID for Parking out and Vehicle Comapy and Vehicle Number Plate for Parking In
+      requestBody:
+        
+        description: Enter Valid Details
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user_id:
+                  type: string
+                  example: "User ID"
+                Reserved_Spot_ID: 
+                  type: string
+                  example: "Reserved ID"
+                Vehicle_Company:
+                  type: string
+                  description: if user want to park vehicle
+                Vehicle_No_Plate:
+                  type: string
+                  description: if user want to park vehicle
+              required:
+                - user_id
+                - Reserved_Spot_ID
+              description: |
+                Vehicle_Comapny and Vehicle_No_Plate only work if the spot is vacant and Vehicle can be parked
+      responses:
+        '403':
+          description: Permission Denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /release_spot:
+    get:
+      security:
+       - CookieAuth: []
+      tags:
+        - Spot
+      summary: Show Total Bill Till Now with spot relavant details
+      parameters:
+        - name: user_id
+          in: query
+          schema:
+           type: string
+          required: true
+        - name: reserved_spot_id
+          in: query
+          schema:
+           type: string
+          required: true
+        
+        
+      responses:
+        '403':
+          description: Permission Denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+    
+    post:
+      security:
+       - CookieAuth: []
+      tags:
+        - Spot
+      summary: Release the spot
+      description: Release the Spot
+      requestBody:
+        
+        description: Enter Valid Details
+        content:
+          application/json:
+            schema:
+              type: object
+              
+              properties:
+                user_id:
+                  type: string
+                  
+                  example: "User ID"
+                
+                reserved_spot_id: 
+                  type: string
+                  example: "Reserved Spot ID"
+                  
+               
+              required: 
+                - user_id
+                - reserved_spot_id
+                
+                
+             
+      responses:
+        '403':
+          description: Permission Denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /book:
+    post:
+      security:
+       - CookieAuth: []
+      tags:
+        - Book 
+      summary: Book Spot for Admin So no user can't have it
+      description: Book Spot For Admin
+      requestBody:
+        required: true
+        description: Enter Valid Spot ID
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                spot_id:
+                  type: string
+                  example: "1"
+      responses:
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '403':
+          description: Permission Denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /book_spot:
+    post:
+      security:
+       - CookieAuth: []
+      tags:
+        - Book 
+      summary: User can Book Spot for Themselves
+      description: Book Spot
+      requestBody:
+        required: true
+        description: Enter Valid Lot ID
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                lot_id:
+                  type: string
+                  example: "Lot ID"
+                user_id:
+                  type: string
+                  example: "User ID"
+      responses:
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '403':
+          description: Permission Denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  
+  /password:
+    post:
+      security:
+       - CookieAuth: []
+      tags:
+        - Password
+      summary: User can chnage Their password
+      description: User chnage their password
+      requestBody:
+        required: true
+        description: Enter Valid Details
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user_id:
+                  type: string
+                current_password:
+                  type: string
+                  
+                new_password:
+                  type: string
+                  
+                re_password:
+                  type: string
+                  
+                
+      responses:
+        '403':
+          description: Permission Denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /verification:
+    post:
+      security:
+       - CookieAuth: []
+      tags:
+        - verification
+      summary: User Email are verified
+      description: User Emial are verified
+      requestBody:
+        required: true
+        description: Enter Valid Email
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                Email:
+                  type: string
+                
+      responses:
+        '403':
+          description: Permission Denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /otp_verify/{token}:
+    post:
+      security:
+       - CookieAuth: []
+      tags:
+        - verification
+      summary: User Email Are Verified
+      description: User Email Are Verified
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        description: Enter Valid Details
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                OTP:
+                  type: string
+               
+      responses:
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          description: Token expired or used
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /forget_password_verification:
+    post:
+      security:
+       - CookieAuth: []
+      tags:
+        - Forget Password
+      summary: User can recover their password
+      description: User can  recover their password
+      requestBody:
+        required: true
+        description: Enter Valid Email
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                Email:
+                  type: string
+                
+      responses:
+        '403':
+          description: Permission Denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /forget_password_otp/{token}:
+    post:
+      security:
+       - CookieAuth: []
+      tags:
+        - Forget Password
+      summary: User Email Are Verified For Password Recovery
+      description:  User Email Are Verified For Password Recovery
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        description: Enter Valid Details
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                OTP:
+                  type: string
+               
+      responses:
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          description: Token expired or used
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /forget_password/{token}:
+    post:
+      security:
+       - CookieAuth: []
+      tags:
+        - Forget Password
+      summary: User can Recovery Password if Forget
+      description: User can Recovery Password if Forget
+      requestBody:
+        required: true
+        description: Enter Valid Details
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                New_Password:
+                  type: string
+                Re_Type_Password:
+                  type: string
+                  
+                
+                
+      responses:
+        '403':
+          description: Permission Denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  
+  /chart:
+    get:
+      security:
+       - CookieAuth: []
+      tags:
+        - Charts
+      summary: Charts data for Chart.js
+      description: Data for making Charts
+      responses:
+        '403':
+          description: Permission Denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /download_user:
+    get:
+      security:
+       - CookieAuth: []
+      tags:
+        - Download
+      summary: Download Data of All User of the application
+      description: Download Data of All User of the application
+      responses:
+        '403':
+          description: Permission Denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '200':
+          description: Successful operation
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+  /download_lot:
+    get:
+      security:
+       - CookieAuth: []
+      tags:
+        - Download
+      summary: Download Data of All Lot of the application
+      description: Download Data of All Lot of the application
+      responses:
+        '403':
+          description: Permission Denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '200':
+          description: Successful operation
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+  /download_spot:
+    get:
+      security:
+       - CookieAuth: []
+      tags:
+        - Download
+      summary: Download Data of All Spot that are reserved or one sreserved 
+      description: Download Data of All Spot that are reserved or one sreserved 
+      responses:
+        '403':
+          description: Permission Denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '200':
+          description: Successful operation
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+  /profile:
+    get:
+      security:
+       - CookieAuth: []
+      tags:
+        - Spot
+      summary: Get Spot Info
+      parameters:
+        - name: user_id 
+          in: query
+          schema:
+           type: string
+          required: true
+      responses:
+        '403':
+          description: Permission Denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  
+                

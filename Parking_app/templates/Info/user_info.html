@@ -6,7 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/static/CSS/info.css">
     <link rel="stylesheet" href="/static/CSS/search.css">
-    
+    <style>
+        main .reserved .info{
+            width:60%;
+        }
+    </style>
     
     <title>User Info</title>
 </head>
@@ -24,13 +28,15 @@
             {% else %}
             <span class="spot">Reserved ID:{{spot.id}}</span>
             {% endif %}
-
+            <div class="info">
+                <p>Spot ID: {{spot.spot_id}}</p>
+            <p>Spot Location: {{spot.spot.lot.location}}</p>
+            <p>Spot Address: {{spot.spot.lot.address}}</p>
+            </div>
             <table>
                 <thead>
                     <tr>
-                        <th>Spot ID</th>
-                        <th>Spot Location</th>
-                        <th>Spot Address</th>
+                        
                         <th>Allocated On</th>
                         <th>Released on</th>
                         <th>Parked Vehicle</th>
@@ -41,9 +47,7 @@
                 </thead>
                 {% for data in spot.data %}
                 <tbody>
-                    <td>{{spot.spot_id}}</td>
-                    <td>{{spot.spot.lot.location}}</td>
-                    <td>{{spot.spot.lot.address}}</td>
+                   
                     <td>{{data.starting_timestamp.strftime('%Y-%m-%d')}}</td>
 
                     {% if data.ending_timestamp%}
@@ -55,8 +59,8 @@
                    
                     {% else %}
                     <td>{{data.ending_timestamp.strftime('%Y-%m-%d')}}</td>
-                    <td>None</td>
-                    <td>None</td>
+                    <td>Spot is Vacant</td>
+                    <td>Spot is Vacant</td>
                     <td>{{data.price_till_now}}</td>
                   
                     {% endif %}
@@ -70,8 +74,8 @@
                     {% else %}
 
                     <td>Occupied</td>
-                    <td>None</td>
-                    <td>None</td>
+                    <td>Spot is Vacant</td>
+                    <td>Spot is Vacant</td>
                     <td>To be calculated</td>
                     
                     {% endif %}

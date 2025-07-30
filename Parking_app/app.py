@@ -6,7 +6,7 @@ from datetime import datetime,date
 from flask_mail import Mail
 from Application.config import Config
 from flask_security import SQLAlchemyUserDatastore,Security
-
+from flask_cors import CORS
 
 mail=Mail()
 user_datastore=SQLAlchemyUserDatastore(db,User,Role)
@@ -14,6 +14,8 @@ security=Security()
 def set_up():
  
     app=Flask(__name__)
+    CORS(app)
+    CORS(app, resources={r"/api/*": {"origins": "http://localhost:8000"}})
     app.config.from_object(Config)
    
     
@@ -39,14 +41,14 @@ with app.app_context():
     db.create_all()
     #print(app.url_map)
     if user_datastore.find_role('admin'):
-        if not user_datastore.find_user(email='Admin@gmail.com'):
+        if not user_datastore.find_user(email='parkingmanagment.01@gmail.com'):
             admin_role=user_datastore.find_role('admin')
-            admin=user_datastore.create_user(name='Admin',user_name='admin',email='Admin@gmail.com',password=generate_password_hash('12345678',salt_length=16),contact='0000000000',address='street 2,house 4',pincode='010101',is_verified=True)
+            admin=user_datastore.create_user(name='Admin',user_name='admin',email='parkingmanagment.01@gmail.com',password=generate_password_hash('12345678',salt_length=16),contact='0000000000',address='street 2,house 4',pincode='010101',is_verified=True)
             user_datastore.add_role_to_user(admin,admin_role)
     else:
         user_datastore.create_role(name='admin',description='Super User')
         admin_role=user_datastore.find_role('admin')
-        admin=user_datastore.create_user(name='Admin',user_name='admin',email='Admin@gmail.com',password=generate_password_hash('12345678',salt_length=16),contact='0000000000',address='street 2,house 4',pincode='010101',is_verified=True)
+        admin=user_datastore.create_user(name='Admin',user_name='Admin',email='parkingmanagment.01@gmail.com',password=generate_password_hash('12345678',salt_length=16),contact='0000000000',address='street 2,house 4',pincode='010101',is_verified=True)
         user_datastore.add_role_to_user(admin,admin_role)
 
     if not user_datastore.find_role('user'):

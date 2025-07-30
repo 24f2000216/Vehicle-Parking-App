@@ -3,7 +3,6 @@
 ## Project Overview
 The Parking Management is a Fully Scaled Web App for Managing The Parking Spot Within Different Lot and Helping User to Get a Parking Spot For Parking a Four-Wheeler Vehicle.
 ## Key Feature
-- User
 - Registration And Login (Role-Based Access)
 - User Can Have Multiple Parking Spot in Multiplt Lot
 - Secure Password Hasing
@@ -14,7 +13,7 @@ The Parking Management is a Fully Scaled Web App for Managing The Parking Spot W
 |--------|-----|
 |Backend|Flask|
 |Frotend|Html5,CSS|
-|Database|Flask-SQLAlchemy|
+|Database|SQlite|
 |Password-Hashing|werkzeug.security|
 |Security|Flask-Security|
 |Mail|FLask-MAil|
@@ -120,3 +119,4 @@ The Parking Management is a Fully Scaled Web App for Managing The Parking Spot W
                     verification.html
 </pre>
 ## Example For ER-Diagram
+[Click Here](https://drive.google.com/file/d/1YS_lWvpiwZCCQ9cox_jqWNgSt6D7flcm/view?usp=sharing) To View The ER-Diagram
