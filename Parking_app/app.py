@@ -28,13 +28,9 @@ def set_up():
     app.register_blueprint(main)
     security.init_app(app,user_datastore)
     return app
+
+
 app=set_up()
-
-
-
-
-   
-    
 
 
 with app.app_context():
@@ -43,7 +39,7 @@ with app.app_context():
     if user_datastore.find_role('admin'):
         if not user_datastore.find_user(email='parkingmanagment.01@gmail.com'):
             admin_role=user_datastore.find_role('admin')
-            admin=user_datastore.create_user(name='Admin',user_name='admin',email='parkingmanagment.01@gmail.com',password=generate_password_hash('12345678',salt_length=16),contact='0000000000',address='street 2,house 4',pincode='010101',is_verified=True)
+            admin=user_datastore.create_user(name='Admin',user_name='Admin',email='parkingmanagment.01@gmail.com',password=generate_password_hash('12345678',salt_length=16),contact='0000000000',address='street 2,house 4',pincode='010101',is_verified=True)
             user_datastore.add_role_to_user(admin,admin_role)
     else:
         user_datastore.create_role(name='admin',description='Super User')
